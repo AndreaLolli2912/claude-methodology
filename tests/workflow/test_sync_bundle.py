@@ -237,14 +237,14 @@ check("13d status previews a MISSING entry as REPORT, distinct from HALT (M2)",
       "REPORT" in out and "HALT" not in out)
 sync._git_status = _saved_git
 
-# --- Proof 14: VERSION is 0.5.0 AND consistent across every shipped site that states a version ---------
+# --- Proof 14: VERSION is 0.5.2 AND consistent across every shipped site that states a version ---------
 # 14c/14d are M7's addition: the R-1 cross-file-equality discipline applied to the version string. Before
 # them, a partial bump (VERSION updated, a header forgotten) went GREEN and shipped an inconsistent version
 # - M7's own defect class ("the same claim, out of sync across shipped texts"). Now the suite FAILS on it.
 # 14a is the single hand-maintained anchor (a real bump edits this literal); 14b-d derive from it, so they
 # auto-follow the anchor and only fail when another site drifts away from VERSION.
 VER14 = (REPO_ROOT / "claude" / "VERSION").read_text(encoding="utf-8").strip()
-check("14a claude/VERSION is 0.5.1", VER14 == "0.5.1")
+check("14a claude/VERSION is 0.5.2", VER14 == "0.5.2")
 _changelog14 = (REPO_ROOT / "claude" / "CHANGELOG.md").read_text(encoding="utf-8")
 check("14b claude/CHANGELOG.md carries the CURRENT VERSION's entry (not a stale forever-true match)",
       "## {} ".format(VER14) in _changelog14)
