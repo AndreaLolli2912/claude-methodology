@@ -322,7 +322,7 @@ system is built by its own rules. **Each item is a fresh conversation that reads
   Residual: firing is model-mediated (~70-80%, unforceable) *by design* — a miss is **visible**, not
   prevented (RISKS #9). Minor: the skip-warner's reason text doesn't surface in the dialog (an M3
   refinement).
-- **M3 — Walking skeleton (one step, end to end).** The shared rulebook + one attacker subagent
+- **M3 — Walking skeleton (one step, end to end). ✓ PASSED (2026-07-14).** The shared rulebook + one attacker subagent
   (start with Need) + the core conductor for that step + auto-docs for that step. Prove the pattern
   on one step before replicating. **Steps 1-3 settled 2026-07-14.** Step 1 (Need): Need chosen first;
   auto-docs writes OVERVIEW only; nudge -> M5; region-anchoring -> M4. Step 2 (Design): **α-1**

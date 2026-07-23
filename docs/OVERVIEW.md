@@ -7,8 +7,10 @@
 `claude-methodology` is the **source of truth** for a personal Claude Code working
 methodology and the files that live in `~/.claude` (`%USERPROFILE%\.claude` on Windows,
 `$HOME/.claude` elsewhere). It packages the always-on core (`claude/CLAUDE.md`), the full
-rule reference (`claude/METHODOLOGY.md`), the `init-project-docs` skill, and a custom status
-line (`claude/statusline.py`) — plus a single cross-platform script, `sync.py`, that deploys
+rule reference (`claude/METHODOLOGY.md`), the `init-project-docs` and `start-task` skills, the
+six-step adversarial workflow machinery (`claude/workflow/` + the `challenger` agent), the
+update-check hook, and two status lines (`claude/statusline.py` and the workflow-aware
+`claude/statusline_wf.py`) — plus a single cross-platform script, `sync.py`, that deploys
 them onto a machine (`install`) and captures live edits back into the repo (`capture`). The
 goal: reproduce the exact same Claude working style on any machine with one command, and keep
 every machine in sync through git.
@@ -31,7 +33,7 @@ every machine in sync through git.
 | 2 | Git-based sync as the primary multi-machine flow (clone → pull → install; capture → commit → push) | In use; may automate |
 | 3 | Cross-platform support — one `sync.py` runs install & capture on Windows/macOS/Linux | Done |
 | 4 | Grow the bundle (more skills/agents) as the methodology matures | In progress (bundle ships `agents/`, `hooks/`, `workflow/` alongside `skills/` since v0.4.0) |
-| 5 | Active adversarial workflow (six steps + a challenger) that makes the rules *run* | Building — **M1–M7 complete**: the workflow is built, **deployed (v0.5.0)**, and **fires on its own** (workflow-aware status line + nudge + the D-2 rooting fix, live in `~/.claude`); M6 shipped the directory-whitelist transport; **M7 (harness honesty) shipped 2026-07-21** — the challenger-facing text stops overclaiming (the honest text is now live in `~/.claude`), `global_habits` retired, `context_hash` removed, settled over a **4-round Judgment that caught its *own* verdict overclaiming its evidence** (see DECISIONS). Later milestones remain (`docs/WORKFLOW.md`) |
+| 5 | Active adversarial workflow (six steps + a challenger) that makes the rules *run* | **Done (deployed v0.4.0, hardened v0.5.0)** — **M1–M7 complete**: the workflow is built, deployed, and **fires on its own** (workflow-aware status line + nudge + the D-2 rooting fix, live in `~/.claude`); M6 shipped the directory-whitelist transport; **M7 (harness honesty) shipped 2026-07-21** — the challenger-facing text stops overclaiming (the honest text is now live in `~/.claude`), `global_habits` retired, `context_hash` removed, settled over a **4-round Judgment that caught its *own* verdict overclaiming its evidence** (see DECISIONS). The build plan in `docs/WORKFLOW.md` is closed; open refinements are RISKS #15/#18 and a prospective M8 |
 
 ## Current status
 

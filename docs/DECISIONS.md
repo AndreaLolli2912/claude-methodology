@@ -5,6 +5,51 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: `docs/OVERVIEW.md` framing corrected (task `83bec886`)
+
+Wave 2, doc 2 of 6. **5 rows** — four in OVERVIEW, one against `docs/WORKFLOW.md`. Audit table in
+`.workflow/audit-overview.md`; it dies with `reset`, so the rulings live here.
+
+**The Need had already tiered this document, so the audit applied that split rather than reopening it:**
+`OVERVIEW (top sections)` is evergreen, `OVERVIEW's "Current status"` is history, fact-only. The live
+surface was therefore lines 1–35. The dated zone below swept **clean** — its stale-looking phrases
+("`sync.py`'s MANIFEST doesn't ship `workflow/*`", "**not built yet**", "M1–M5 are done") are all
+date-scoped and were true when written.
+
+**Ruled — stage 5 reads `Done`, and stops citing a plan that lists nothing.** The Roadmap cell
+contradicted itself in six words ("Building — **M1–M7 complete**") and closed by citing `docs/WORKFLOW.md`
+for "later milestones remain" — a document whose build plan ends at M7 and now closes with "**Nothing left
+open here.**" Keeping "Building" was the defensible alternative, since RISKS #15/#18 stand open and a
+forced cold read is unbuilt; it was rejected because the self-contradiction is what a reader trips on
+first. The cell now names what is actually open (RISKS #15/#18, a prospective M8) instead of pointing at
+an empty list. **This staleness was one commit old:** `fa5f844` marked M5/M6/M7 passed and resolved
+WORKFLOW's last open item, which is what made the citation false — the cross-document coupling the
+consistency register exists to catch, caught by it.
+
+**Ruled — "What it is" names the machinery and points onward.** The opening paragraph named 4 of the
+bundle's 14 shipped files and omitted the entire six-step workflow machinery, the thing CHANGELOG 0.4.0
+calls the headline shipment and this same file's Roadmap calls the active work. Full enumeration was
+rejected: the same list would then live in two documents and drift, which is the defect class this task
+exists to close. `ARCHITECTURE.md`'s Components section keeps the file-by-file inventory.
+
+**Mechanical.** Stage 5 said the workflow was `deployed (v0.5.0)`; CHANGELOG **0.4.0 — 2026-07-17** is the
+deployment ("The six-step adversarial workflow now ships and runs … deployed by `sync.py`") and 0.5.0 is
+M7's harness honesty. Corrected to `v0.4.0`.
+
+**Correcting the pilot audit.** `docs/WORKFLOW.md`'s **M3 row carried no `✓ PASSED` marker**, alone among
+M1–M7. The pilot's Row 6 asserted "M1 through M4 each read `✓ PASSED (date)`" and so fixed only M5/M6/M7 —
+that assertion was wrong about M3, and the gap survived `fa5f844`. A reader scanning the build plan for
+pass markers still concluded one milestone was outstanding, which is the exact defect Row 6 set out to
+close, left one row short. M3's own row records that it passed ("**proved all four proof items** on a
+3-round toy-Need dogfood"). Marker added, matching its six siblings.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **OVERVIEW's 6 headings and all
+13 quoted spans unchanged** · every edit sits **above the `current-status` anchor**, so none of its 15
+`WF:` markers or managed blocks was touched · **`git diff` == `git diff -w` on both files — zero pure
+reflow** · run-on OVERVIEW 102 → 102, WORKFLOW 68 → 68 · suites `seed_docs` 17/17, `publish` 21/21,
+`publish_modes` 52/52, `workflow` 38/38, `sync_bundle` 47/47, `skill_safety` 5/5, `scaffold_docs` 10/10 —
+**190/190**.
+
 ### 2026-07-23 — Documentation clean-up: `docs/ARCHITECTURE.md` framing corrected (task `83bec886`)
 
 Wave 2, doc 1 of 6, under the pilot's framing-only ruling. **11 rows, all ruled and applied.** The audit
