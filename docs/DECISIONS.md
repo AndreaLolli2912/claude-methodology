@@ -5,6 +5,66 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: version fix shipped, pilot ruled (task `83bec886`)
+
+Implementation Phases 0–3. Logged in the turn the rulings closed (P1); `.workflow/` holds the working
+tables and `reset` deletes them, so the rulings live here.
+
+**Phase 1 — Job 1 proved.** `claude/METHODOLOGY.md` headered `0.5.1` while `VERSION` read `0.5.2`, so
+check 14d failed on a real doc bug and 14a on its own stale literal. Both fixed; 14a updated as the
+deliberate per-release anchor its line 244 declares it to be, never de-armed. **The suite went 45/47 →
+47/47, all twelve suites green** — the Need's red→green signal, met exactly. Commit `d6d28a3` on `main`;
+the workflow step records went to `main` separately (`c3ed10a`) because they document decisions already
+made and stay true whether or not the style pass merges. Branched `docs-cleanup` off the green `main`.
+
+**Phase 0 — two findings that shaped everything after.** The frozen-literal inventory was derived by
+scanning 18 code files against the 18 documents. Defining "machine-asserted" as mere co-occurrence
+returned 176 rows led by `workflow`, `decision` and `operator` — engine step names that are also
+ordinary English — so that definition was rejected as unreadable and replaced by one that reads the
+actual assertion sites. The result: **five of the eleven edited documents are asserted by nothing**
+(README, WORKFLOW, CONTRIBUTING, PLAYBOOK, RISKS have zero code references), while **`OVERVIEW.md` and
+`ARCHITECTURE.md` hold every editable `WF:` sentinel** — the two files where a careless edit breaks the
+publish engine rather than merely reading badly. Fold (b) resolved: **not vacuous.** 102 quoted-span
+candidates survive in edited files. **Operator ruled: freeze all 102 as a superset** — over-collecting
+costs review noise on the few spans that legitimately change; under-collecting drops a real quotation
+silently.
+
+**Sequencing changed by ruling.** The Design audited all eleven files before the pilot; the Architecture
+let the pilot shrink the plan. Auditing everything first would spend the cost before the decision that
+could cut it, so the operator ruled **pilot-first**: audit and edit `docs/WORKFLOW.md` alone, then size
+the rest against what it actually found.
+
+**Phase 3 — the pilot, and ten ruled rows.** `docs/WORKFLOW.md` still called itself "a design spec, **not
+yet built**" while the machinery it describes has shipped since 0.4.0 and was running the very task
+auditing it. Rows 2, 3, 4 and 8 all descended from that one premise. Ruled and applied: the doc is **the
+spec the build followed**; the opening status block is **refreshed rather than frozen** — the history
+freeze protects entries that *record* events, and this one claimed a present state that the document's own
+build plan refuted four screens later; M5, M6 and M7 gain the `✓ PASSED` markers M1–M4 already carried;
+the bundle-directory count moves from three to four to match `sync.py`'s `BUNDLE_DIRS` (the code,
+ARCHITECTURE, CONTRIBUTING and README already agreed — WORKFLOW alone was wrong); bundle-vs-plugin moves
+from "still open" to resolved, with the reason recorded; Step 4's attacker team is described as **designed
+and still unbuilt**, since `implementation` has no challenge recipe at all; and the `/`-commands bullet
+re-leads with its decision instead of the word "Open" it had already answered.
+
+**Phase 3's real result — the plan shrank.** The pilot was built to be able to fail, and it did something
+better than confirm: **the discretionary style pass produced zero edits.** Run-on went 67 → 68, and the +1
+is prose added for the corrected status block. All 42 flagged evergreen sentences read as one idea each,
+with em-dashes doing parenthetical work rather than gluing clauses. The single banned-word hit was a **false
+positive** — "the fact that reshaped the whole task" is a noun plus a relative clause, not the filler
+phrase — so the evergreen docs carry **zero** genuine banned words and the tripwire is purely a regression
+guard. **Operator ruled: the remaining six reader docs get a framing-only pass**, dropping the plan's
+largest cost item on measured evidence.
+
+**Verification.** 23 machine assertions hold; headings unchanged; all 21 quoted spans in the pilot doc
+unchanged; **`git diff` and `git diff -w` are identical, so no hunk vanishes under `-w`** — zero pure
+reflow; zero banned words introduced; `test_seed_docs` 17/17, `test_sync_bundle` 47/47, `test_workflow`
+38/38, `test_skill_safety` 5/5.
+
+**One instrument bug, caught and fixed.** The M7 anchor checks were written against raw text while the
+suite compares through `_norm()`, and the shipped anchors are line-wrapped — so the first run reported two
+failures on files the green suite proves intact. An instrument that cries wolf on a healthy tree is worse
+than no instrument.
+
 ### 2026-07-22 — Documentation clean-up: Architecture settled (task `83bec886`)
 
 The *structure* for the three-job pass, settled over five challenge rounds (blocking findings ran

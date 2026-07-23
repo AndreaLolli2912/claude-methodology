@@ -3,10 +3,16 @@
 > **What this is:** the design for turning the personal methodology from *rules you read* into a
 > *process that runs*. Every task walks six steps; at each, a **builder** proposes and a
 > **challenger** attacks; the **human judges**; and the **docs write themselves**.
-> **Maintenance:** this is a design spec, **not yet built** — the source of truth for that build.
-> Update it whenever a decision here changes, and log the change in `DECISIONS.md` (P1).
+> **Maintenance:** this is the design spec the build followed — **and the build landed**: the
+> machinery described here ships in `claude/workflow/` and runs. It stays the source of truth for
+> that design. Update it whenever a decision here changes, and log the change in `DECISIONS.md` (P1).
 >
-> **Status (2026-07-15):** theory complete and agreed. **M1 (validate by hand) passed**; **M2
+> **Status (2026-07-23): built, shipped, running.** M1–M7 all passed; the workflow deployed at 0.4.0
+> and the honest-harness corrections at 0.5.0 (`CHANGELOG`). A task now walks the six steps under
+> `workflow.py`, a separate challenger attacks each one, and the docs write themselves. The record
+> below is kept as written — each milestone entry states what was true when it closed.
+>
+> **How it got here (2026-07-15):** theory complete and agreed. **M1 (validate by hand) passed**; **M2
 > (technical design + de-risk) passed** — the machinery is designed (see `ARCHITECTURE` "Workflow
 > machinery"), de-risked by a throwaway spike, and **live-smoke-tested** (all three hooks/status-line
 > fire in a real session; the test caught and fixed a nudge that was silently inert). **M3 (walking
@@ -14,28 +20,27 @@
 > dogfood, red-teamed over two clean rounds. **M4 (complete the step set): PASSED as sliced
 > (2026-07-15)** — all four remaining review rows + the generalized publish engine, 124 checks, eleven
 > blocking defects fixed, and a live real-challenger smoke-test that caught two more (see the **Build
-> plan** M4 line for what was deliberately deferred out of it). **The six-step machinery now exists and
-> works — but nothing runs it automatically and nothing is deployed: that is M5 + M6.** **M5 (control
-> layer) is open: Step 1 (Need) settled 2026-07-15** — the three ambient pieces *plus* the rooting fix
-> that turns out to be the real blocker, and ending in a live install rather than a sandbox proof.
-> **Step 2 (Design) next.** Lessons folded
-> into the challenger rules below:
+> plan** M4 line for what was deliberately deferred out of it). At that point **the six-step machinery
+> existed and worked — but nothing ran it automatically and nothing was deployed: that was M5 + M6.**
+> **M5 (control layer) opened with Step 1 (Need), settled 2026-07-15** — the three ambient pieces
+> *plus* the rooting fix that turned out to be the real blocker, and ending in a live install rather
+> than a sandbox proof. **Step 2 (Design) followed.** Lessons folded into the challenger rules below:
 > operator context (rule 6) and effort triage (rule 7) from M1; and from **dogfooding M2** —
 > attack-anything / defend-from-the-record plus the reopening cap (rule 3), full ranked findings with
 > severity tags (rule 5), and the cold-then-warm two-pass read (rule 6).
 
 ## Context — why this exists
-Today the methodology only *describes* good practice: rules sitting in `~/.claude/CLAUDE.md` and
+The methodology only *described* good practice: rules sitting in `~/.claude/CLAUDE.md` and
 `METHODOLOGY.md`, plus a few active pieces (the `init-project-docs` skill, an update-check hook, a
-status line, and `sync.py`). The rules are good, but they don't *run* — following them depends on
+status line, and `sync.py`). The rules were good, but they didn't *run* — following them depended on
 remembering to.
 
-This design makes them run. **Every task becomes a fresh conversation that moves through six steps.**
+This design made them run. **Every task becomes a fresh conversation that moves through six steps.**
 At each step a **builder** (an AI that proposes) is challenged by a **challenger** (a separate AI
 whose only job is to prove the builder wrong). The **human is the judge**: nothing passes to the next
 step until it has survived the challenge and the human accepts it ("settled"). As the work proceeds,
-the **decisions and documents write themselves**. Most of this is already latent in the written
-methodology; the genuinely new ingredient is the **challenger**, which exists nowhere today.
+the **decisions and documents write themselves**. Most of this was already latent in the written
+methodology; the genuinely new ingredient is the **challenger**, which existed nowhere before this.
 
 ## What the methodology codes mean (so this doc stands on its own)
 Steps and rules below reference the personal methodology by short code. Full meanings:
@@ -78,7 +83,7 @@ Steps and rules below reference the personal methodology by short code. Full mea
 | 6 | **Shipping** | P6 (risks), P7 (delivery env), P3 (reusable recipe) | deploy / hand off, and harvest the lesson | probes what "works in the chat" but breaks in the real world: behaviour under real load and scale, rollback, baked-in environment assumptions, failure modes | `RISKS`, `PLAYBOOK`, release |
 
 **Judgment is the *macro* verdict** — does the finished thing solve the Need we wrote at the very
-start? — as distinct from the small *micro*-judgement the human makes at every step.
+start? — as distinct from the small *micro*-judgment the human makes at every step.
 
 ## Ground rules
 - **The challenger is a separate AI (a subagent).** Independence is *the mechanism* that lets it
@@ -89,8 +94,8 @@ start? — as distinct from the small *micro*-judgement the human makes at every
   *(Narrowed 2026-07-15, M5. This read "Automatic, never typed `/` commands" — an absolute the system already
   contradicted: `start` **is** a typed command, the deliberate human-owned bootstrap M2 settled on purpose, and
   the M2 record itself carried the narrow wording "drive the flow with typed `/` commands". The rationale
-  defends banning `/` for driving the flow; it says nothing about the **bootstrap**.)* **Open, with a test —
-  not a maybe:** whether the bootstrap should become a `/start-task` command. It would be strictly friendlier
+  defends banning `/` for driving the flow; it says nothing about the **bootstrap**.)* **Settled by a test —
+  not a maybe:** the bootstrap did become a `/start-task` command. It is strictly friendlier
   than typing `python claude/workflow/workflow.py start "…"`, and it violates nothing the rationale protects.
   **The operator's criterion is usefulness** — *"we might accept `/` commands if we find them useful"*, *"if it
   solves ambiguity or makes the tool better"* (2026-07-15). That criterion was **empirical, so it was not
@@ -217,9 +222,11 @@ into agreeing). Its nine rules:
   is never left behind for the human to trip over. Rounds per block until settled.
 - **Mandatory for every block:** a test (**T2/T3**), comments explaining *why* (**D2**), and simple,
   readable code (**D1/D3**).
-- **A team of attackers:**
+- **A team of attackers** — *designed here, still unbuilt.* Step 4 is the one step with no challenge
+  recipe (`workflow.py`), so none of this fires yet; M7 kept the deferral on the ground that a team of
+  attackers is a different mechanism, not merely more effort.
   - *Built-in, context-free* — Claude Code's own `code-review` (bugs), `verify` (does it actually
-    run and behave), `simplify` (readability), `security-review` (safety). Reused as-is for now.
+    run and behave), `simplify` (readability), `security-review` (safety). To be reused as-is.
   - *Custom, context-aware — a "fidelity" attacker (a subagent, outside the built-ins).* It reads the
     settled docs (rule 6) and checks what the built-ins can't: does the block deliver the settled
     Need and Design? does it respect the agreed boundaries (**P4**) and contracts (**P5**)? do its
@@ -342,7 +349,7 @@ system is built by its own rules. **Each item is a fresh conversation that reads
   (α-2). Deferral criterion was **mechanism, not effort** — the Implementation team is a genuinely
   different attack mechanism with an open feasibility question, whereas the four review rows shared the
   prose-challenger mechanism and were cheap. **Decide where (a)-(c) live before M5 closes.**
-- **M5 — Control layer. Step 1 (Need) settled 2026-07-15** (clean on the ninth round; DECISIONS + OVERVIEW
+- **M5 — Control layer. ✓ PASSED (shipped 2026-07-17, release 0.4.0). Step 1 (Need) settled 2026-07-15** (clean on the ninth round; DECISIONS + OVERVIEW
   2026-07-15). What makes the machinery *fire on its own* — today every verb is typed by hand or by the model
   reading `conductor.md`. **Three ambient pieces:** a status line showing the current step *and* its honest
   `fresh`/`stale`/`missing` receipt state; a `UserPromptSubmit` nudge telling the **model** a challenge is owed
@@ -392,12 +399,12 @@ system is built by its own rules. **Each item is a fresh conversation that reads
   the harness); the research-helper → **dropped**, because every probe this milestone ran on tools the main
   agent already has and nothing was blocked. A closing condition nothing tests
   is a wish.
-- **M6 — Transport & packaging.** Grow `sync.py` to deploy whole `skills/ agents/ hooks/` directories
-  (retiring the per-file manifest); update the `CLAUDE.md` core and `METHODOLOGY.md`; bump the
-  version + `CHANGELOG`. Plain `~/.claude` bundle by default (personal use), not a plugin, unless we
-  later choose to share it. *(M5's D-8 does **not** need this: it ships six named files, which the per-file
-  MANIFEST expresses fine — verified. RISKS #8 stays M6's.)*
-- **M7 — The challenge harness's own honesty.** Created 2026-07-15 by M5's Design, which owed the M4 debts a
+- **M6 — Transport & packaging. ✓ PASSED (shipped 2026-07-17, release 0.4.0).** Grew `sync.py` to deploy
+  whole `skills/ agents/ hooks/ workflow/` directories (retiring the per-file manifest); updated the
+  `CLAUDE.md` core and `METHODOLOGY.md`; bumped the version + `CHANGELOG`. Plain `~/.claude` bundle by
+  default (personal use), not a plugin. *(M5's D-8 does **not** need this: it ships six named files, which
+  the per-file MANIFEST expresses fine — verified. RISKS #8 stays M6's.)*
+- **M7 — The challenge harness's own honesty. ✓ PASSED (shipped 2026-07-21, release 0.5.0).** Created 2026-07-15 by M5's Design, which owed the M4 debts a
   named home (§8.11: "a closing condition nothing tests is a wish"). Everything here is about **the fidelity
   of what a challenger is shown or attacked with** — one theme, unlike M5, which inherited these by date:
   - **Forcing the cold read (α-2)** — deferred out of M3, then M4, and now measured biting: `prepare` writes
@@ -421,6 +428,7 @@ system is built by its own rules. **Each item is a fresh conversation that reads
   - *Dropped, not re-homed:* **the research-helper**. Every probe in M5 ran on tools the main agent already
     has; nothing was blocked by its absence. Revisit only if a real task is.
 
-**Still open, to decide when we reach them:** plain `~/.claude` bundle vs. plugin (M6). *(Resolved
-since: one **adaptable** challenger file, not one per step — ARCHITECTURE; and skeleton the **Need**
-step first — M3, 2026-07-14.)*
+**Nothing left open here.** *(Resolved: plain `~/.claude` bundle, not a plugin — a marketplace updates
+skills, hooks and agents but never the always-on `CLAUDE.md` core, so the core has to ride `sync.py`
+(M6, 2026-07-17); one **adaptable** challenger file, not one per step — ARCHITECTURE; and skeleton the
+**Need** step first — M3, 2026-07-14.)*
