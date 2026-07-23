@@ -5,6 +5,51 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: `docs/RISKS.md` dispositions corrected (task `83bec886`)
+
+Wave 2, doc 3 of 6. **7 rows.** Audit table in `.workflow/audit-risks.md`.
+
+**A risk register ages differently from prose.** Its rows carry *forward promises* — "planned", "revisit at
+M5", "re-homed to M7" — and four of those milestones have since passed. So the defects here were stale
+**dispositions**, not stale descriptions, and in three cases the document already argued with itself:
+#19's detail says outright *"**RISKS #3 still calls it 'planned'**"*, while #24 and #25 carry their M7
+updates and #11/#16/#17 do not.
+
+**Ruled — #16 and #17 marked Resolved**, following the convention #1/#2/#7/#8/#12 already use (Severity
+stays; Status reads `Resolved (M#) — <what closed it>`; the detail keeps its "documented at M4" narration
+and gains a dated close). Annotating in place was the alternative and was rejected: it makes the table
+unscannable, since a reader would have to parse a sentence to learn whether a row is open. Leaving them
+open was rejected because **#16 asserts something demonstrably false** — *"the machinery has never run its
+own CLI against these real docs in place"* — while the blocks disproving it sit in this repo.
+
+**#16 is closed, and this task is the proof.** M5's rooting fix plus M6's deploy made the in-place run
+real: the deployed `workflow.py` published this task's own blocks — `WF:need:83bec886` into `OVERVIEW.md`,
+`WF:design:83bec886` into `DECISIONS.md` — straight into the committed docs. The self-hosting gap the M4
+Shipping challenger found is gone, and "proven on the real docs" no longer needs its exact-bytes caveat.
+
+**#17 was fixed at M5 for exactly the predicted reason.** Both named writes now carry the D-9(iii) guard,
+whose docstring names the hazard the risk predicted — a raw traceback *"which the platform MANGLES under a
+hook"*.
+
+**Mechanical.** #3's `sync.py status` shipped 2026-07-13 (`def status() -> int:`, registered as a
+subcommand) — corrected in its Status cell, its detail, and #19's cross-reference. #11's "M5 tripwire"
+condition **passed unmet**: M5's hooks are read-only and never write, so nothing can auto-fire `publish`;
+the row stays open and inert, only its milestone reference expired. #15 went M7 → **M8** at M7's round-11
+trim. #18's general half is already row **#32**, and neither pointed at the other. #9's closing clause
+described a limit of the skip-warner as a pending M3 refinement; that observation is what killed the
+piece, which was dropped at M5 and never built.
+
+**A drifted citation, fixed.** #19 cited `sync.py:404` for the `status` verb; line 404 is
+`_deregister_hook` and `status()` is at :677. Replaced with the verb name — a name survives an edit, a
+line number does not. This is the failure mode the audit method already guards against by quoting
+snippets instead of line numbers; it had already happened here.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **headings unchanged** · quoted
+spans: one *addition* (the docstring quoted above), **zero changed** — an earlier revision capitalized an
+existing span by moving it sentence-initial and was restructured to keep it byte-identical ·
+**`git diff` == `git diff -w`, 9 hunks each — zero pure reflow** · run-on 45 → 48, all in the added
+closing paragraphs · suites **190/190**.
+
 ### 2026-07-23 — Documentation clean-up: `docs/OVERVIEW.md` framing corrected (task `83bec886`)
 
 Wave 2, doc 2 of 6. **5 rows** — four in OVERVIEW, one against `docs/WORKFLOW.md`. Audit table in
