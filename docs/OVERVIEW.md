@@ -37,6 +37,47 @@ every machine in sync through git.
 
 <!-- WF:anchor:current-status -->
 
+<!-- WF:need:83bec886:start -->
+**Repo-wide documentation clean-up · Need settled (2026-07-22, task `83bec886`).** Settled over ten
+challenge rounds; the operator ruled each open call. Run as the workflow's own dogfood — the
+methodology repo cleaning its own docs under the six-step workflow.
+
+**The need — three distinct jobs, one pass.** (1) Fix the factual version drift that reddens the
+suite; (2) clean the evergreen prose to the project's own 21 writing-style rules; (3) correct
+incorrect framings — reconcile a doc's claim with verified behavior. The trigger: the repo should
+obey the 21 rules it shipped on 2026-07-21.
+
+**Scope — 18 Markdown files in five tiers, plus 2 test files** (all 17 tracked `.md` + the root
+`CLAUDE.md`, cross-checked against `git ls-files`):
+- *Evergreen, full copyedit:* README, ARCHITECTURE, CONTRIBUTING, PLAYBOOK, RISKS, WORKFLOW,
+  OVERVIEW (top sections), root `CLAUDE.md`.
+- *Operator-ruled (behavioral):* `claude/CLAUDE.md`, `METHODOLOGY.md`, `OPERATOR.md`.
+- *M7 lockstep:* `rulebook.md` + `challenger.md` + the test's `CANON` literal.
+- *History, fact-only:* `DECISIONS`, `CHANGELOG` bullets, OVERVIEW's "Current status".
+- *Trigger/steer, frozen:* the two `SKILL.md` files, `conductor.md`.
+- *Surgical code:* `test_sync_bundle.py` (14a's anchor bumped `0.5.1`→`0.5.2` — its documented
+  per-release tripwire, updated not de-armed) and `test_workflow.py`'s `CANON`.
+
+**Settled constraints.** A style edit changes surface only, never a rule's normative meaning. History
+is preserved — fix a fact, never restyle. Trigger/steer text and verbatim quotes stay frozen. Minimal
+diff — no gratuitous line-rewrap, so the review shows only real changes. The repo↔live boundary is
+frozen both ways (no `install`, no `capture`) until the task closes, binding the agent as well as the
+operator.
+
+**How it runs.** Two commits — the version/test fix first, returning main to green; the doc pass
+second. Two challenger events — per step, then a final pass over the whole diff. I discover
+inconsistencies and framings systematically; the operator rules every framing and factual change; I
+direct-apply only non-normative evergreen prose.
+
+**Proof (T2) — a signal per job.** Job 1: the suite goes red → green and stays green. Job 2: per-doc
+before/after counts of banned words (target zero, each exception justified) and a run-on proxy — an
+objective floor over roughly 2–3 of the 21 rules, the rest judgment. Job 3: each framing recorded as
+old claim → verified reality (cited to code) → new claim, checked by the operator and the final
+challenger. Across all: zero unintended literal churn, cross-copy rule wording aligned, cross-references
+resolve. **Honest ceiling:** discovery completeness and behavioral edits to the core are best-effort
+and visible, not proven.
+<!-- WF:need:83bec886:end -->
+
 <!-- WF:need:c9887ef5:start -->
 **Writing-style rules in the always-on core · Need settled (2026-07-21, task `c9887ef5`).**
 Ran through the workflow over three challenge rounds; the operator settled each call.

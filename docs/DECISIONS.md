@@ -5,6 +5,100 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-22 — Documentation clean-up: Architecture settled (task `83bec886`)
+
+The *structure* for the three-job pass, settled over five challenge rounds (blocking findings ran
+6 → 8 → 4 → 5 → 3). Recorded here by hand rather than published: the step writes no `ARCHITECTURE.md`
+section, and this log is what survives `workflow.py reset`. Logged in the turn the step closed (P1).
+
+**What the step settles.** Six working artifacts — the frozen-literal inventory, the framing-audit table,
+the cross-doc consistency register, the run-on probe and its figures, the ordered edit batches (2a reader
+docs / 2b payload), and the terminal review package. Three tests every edit passes: *may these bytes
+change?* (byte-dependence freezes; meaning-dependence permits style-only change), *how much latitude?*
+(full style pass on reader docs, necessary-edits-only on payload), and *who rules it?* (the Need's tiers,
+with any cross-site object ruled and swept across all sites). A verification floor whose sharpest
+instrument is now an operation rather than a name: `git diff` compared against `git diff
+--ignore-all-space`, where a hunk that vanishes under `-w` is pure rewrap and must be justified or
+reverted, while a surviving hunk carries real word changes and goes to meaning review.
+
+**Operator rulings.**
+- **The full-core reach lives in the framing audit, not in the terminal challenger.** `rulebook.md:11-14`
+  bars a reviewer from treating the operator's core as "the thing under judgement," and the runtime
+  injects the deployed pre-edit core ahead of any bundle — so handing it the post-edit core would leave it
+  holding two identically-titled versions. The audit reads the full text of every steering file instead.
+- **`docs/OPERATOR.md` frozen this task, deferred.** It *is* the challenge bundle's warm source
+  (`claude/workflow/workflow.py:188`), so editing it mid-task moves the terminal reviewer's own context.
+  Stated cost: every challenge, including the terminal review, runs warm on a file this pass never audits.
+- **Root `CLAUDE.md` frozen this task, deferred.** The runtime injects the project's `CLAUDE.md` ahead of
+  every bundle straight from the working tree — the one steering path no `install` freeze reaches.
+- **Both freezes have a written exit:** the follow-on edits them while no workflow task is open, so no
+  bundle is assembled and neither file can mutate a reviewer's context.
+- **Job 2 keeps its full style pass** over the 7 reader docs, against a challenge that it is the plan's
+  dominant cost serving its weakest-proven job.
+- **The 21 rules keep their wording; the six invariants are restyled to them.** The rules are the
+  measuring stick, so freezing them keeps the bar identical for the builder, every challenger, and the
+  deployed core (which `install` pins at the pre-edit version all task). The invariants are prose the
+  stick measures, so they are cleaned across all three sites with normative meaning untouched — an
+  explicit exception to the Design's necessary-edits-only latitude on payload.
+- **No `PLAYBOOK` harvest and no `ARCHITECTURE.md` section.** The Need bans new documentation content
+  except the workflow's own dated task entries, and a repo-local contract would reach one project.
+
+**Two rulings were reversed by later evidence, which is the loop working.** "Edit `OPERATOR.md` after the
+review" fell once the record showed the file's documented errors were caught by challengers, not by
+re-reading it; "publish a short `ARCHITECTURE.md` section" fell once the scope ban and the never-ships
+reach of `docs/` were weighed.
+
+**Owned ceilings.** Inventory and framing-discovery completeness are best-effort and backstopped by review,
+never by a gate. Job-2 quality has no failable signal — the probe found zero pre-existing banned words, so
+the live check is only the zero-introduced tripwire. The `rulebook.md`/`challenger.md` collision is
+recorded rather than solved: the terminal reviewer judges a change to its own doctrine while running the
+old one, so its verdict there is a full one but its position is compromised. The two frozen files get no
+clean-up this task.
+
+**The step closed on a recorded `advance --force`.** Round 5's three blocking findings were folded, which
+staled the receipt; the operator consciously overrode the gate rather than spend a sixth round. The
+marker carries the override, so the bypass is on the record and not silent.
+
+<!-- WF:design:83bec886:start -->
+### 2026-07-22 — Documentation clean-up: Design settled (task `83bec886`)
+
+The *how* for the three-job pass, settled over ten challenge rounds; the operator ruled each open call and
+accepted the design.
+
+**The phased plan.** Commit 1 — the version/test fix (`METHODOLOGY` header and `test_sync_bundle` 14a to
+`0.5.2`) — lands on `main` first, greening it fast. The doc pass runs on a `docs-cleanup` branch, split by
+blast radius: commit 2a (reader docs), commit 2b (payload + self-governing). Between them: settle any
+rule-wording (measuring-stick-first, recorded when ruled); a framing fact-audit; a pilot on one reader doc
+to calibrate latitude; the full pass low-blast-first, with per-file checkpoints on the high-blast files;
+verification (suite + regression greps + a final challenger over the whole diff); then merge and reset.
+
+**Key rulings (operator).**
+- **Fact-audit the payload, don't restyle it.** A probe showed the payload files (core `CLAUDE.md`,
+  `METHODOLOGY`, `rulebook`, `challenger`) already read ~0 banned words, so style-editing the always-loaded
+  core is near-zero benefit at the sharpest behavioral risk. The core and `METHODOLOGY` join the framing
+  fact-audit; the high-blast files get only necessary edits (version, ruled framings, measuring-stick
+  wording, the M7 `judgement`→`judgment`) — no discretionary style pass. This refines the Need's "copyedit
+  rules too" on the probe evidence: effort where value is, not risk where it isn't.
+- **No Job-2 quality instrument.** With the docs already clean of fashionable words, no count can measure
+  prose quality; Job 2's quality is judgment (pilot + operator review + final challenger). Kept as cheap
+  signals: a banned-word regression tripwire and a per-doc run-on before/after report (evidence that
+  density work happened, not a gate).
+- **Blast-radius commit split; a feature branch; batch the framings; pilot one reader doc first.**
+- **Job 3 stays in this one pass** — a split was tabled and defended down (the framing audit shares the
+  docs' close read; the commit split already isolates the risk).
+
+**Owned ceilings (accepted, not hidden).** Job-2 *sufficiency* has no failable gate — it is judgment, and
+the run-on report evidences activity, not correctness. Framing-discovery completeness is best-effort — a
+framing never noticed produces no diff, so the operator review and challenger cannot catch it; the
+mitigation is a final challenger that **cold-reads the full core**, not only the diff. Edits to the
+core/rulebook/challenger get no behavioral test — only a semantic old→new read under the stable deployed
+rules. Verbatim quotes and prose-only code identifiers rest on a presence/integrity grep plus the human
+read. The "deployed reviewer" needs only to stay *unchanging* during the task (it does — no `install`
+mid-task), not to match repo HEAD, so no HEAD-match check is required.
+
+**Deferred to Shipping:** whether the payload-prose pass warrants a `0.5.3` bump.
+<!-- WF:design:83bec886:end -->
+
 ### 2026-07-21 — Writing-style rules in the always-on core
 
 **What changed.** Appended a 21-rule writing-style block (Strunk & White-derived — active voice,
