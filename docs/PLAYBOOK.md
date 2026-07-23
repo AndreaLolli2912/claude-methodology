@@ -302,5 +302,5 @@ tail revealed it).
 **How you know it worked:** the verdict's headline matches what the evidence can bear — "reassured, not
 proven" where a pass can't confirm — and a later reader can't mistake a conscious acceptance for a
 measurement. The adversarial reviewer, turned on the verdict itself, finds no claim dressed beyond its proof.
-**Pointers:** `DECISIONS.md` 2026-07-21 (M7 Judgment — the self-caught overclaim); `.workflow/draft-judgment.md`;
-RISKS #27; the "adversarial reviewer" and "green vs done" recipes above (2026-07).
+**Pointers:** `DECISIONS.md` 2026-07-21 (M7 Judgment — the self-caught overclaim); RISKS #27; the
+"adversarial reviewer" and "green vs done" recipes above (2026-07).

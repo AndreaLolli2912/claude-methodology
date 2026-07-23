@@ -3,7 +3,8 @@
 > A practical guide to changing each part safely. Update when the code structure changes.
 
 ## Mental model
-- **Content** lives in `claude/` (the methodology + skills).
+- **Content** lives in `claude/` — the methodology plus the four bundle directories
+  (`skills/ agents/ hooks/ workflow/`).
 - **Transport** lives at the root (`sync.py`, one cross-platform script).
 - **The repo is the source of truth**; `~/.claude` holds deployed copies.
 

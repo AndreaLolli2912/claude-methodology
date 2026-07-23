@@ -5,6 +5,51 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: README, PLAYBOOK, CONTRIBUTING — batch 2a closed (task `83bec886`)
+
+Wave 2, docs 4–6, and the end of **batch 2a**: all seven reader docs are done. **8 rows.** Audit in
+`.workflow/audit-readme-playbook-contributing.md`.
+
+**Ruled — the content/transport sentence names the four bundle directories.** README and CONTRIBUTING both
+said *"Content lives in `claude/` (the methodology + skills)"*, understating a bundle whose `BUNDLE_DIRS`
+are `skills, agents, hooks, workflow` — by each document's own content/transport split, the challenger
+agent, the update hook and the whole workflow engine are content too. This was the row the staleness sweep
+carried forward unruled; auditing README found its second site, so both moved together.
+
+**Ruled — the roadmap stamp moves to v0.5.2 and names what shipped.** *"Done and deployed (v0.5.0)"* sat
+in a document whose own opening line reads *"Current version **0.5.2**"*. Naming `/start-task` (0.5.1) and
+the writing-style rules (0.5.2) is not new content: the README already documents both at length; only the
+roadmap list never caught up.
+
+**The mirror obligation, and a finding that cuts the other way.** README carries a summary of the RISKS
+table, so this session's closes oblige it under P2 — rows 16 and 17 now read Resolved. But the mirror was
+**ahead** of the register on two rows: README's #3 already said *"`status` readout **added**"* and its #15
+already named the record's-identity milestone, while `RISKS.md` still said "planned" and "re-homed to M7".
+Two of the four dispositions corrected in the register yesterday were already right in the README. The
+summary was maintained; the source was not.
+
+**Mechanical.** `nudge.py` was filed under `hooks/` in the repository-layout block though it ships in
+`claude/workflow/` — and the README's own component map says so correctly forty lines earlier
+(`claude/workflow/nudge.py`), so the block was wrong twice: wrong directory, and omitted from the right
+one. The `start-task` skill was missing from all three places the README inventories the bundle.
+`PLAYBOOK.md` pointed at `.workflow/draft-judgment.md` as evidence — a file `reset` deletes and git never
+tracked, so the pointer dangles; the durable citation beside it (`DECISIONS.md` 2026-07-21) already holds
+the evidence, which is the lesson that recipe set teaches.
+
+**Verified correct, recorded so coverage is visible.** Every `PLAYBOOK.md` code pointer resolves —
+`_bundle_files`, `_owns_root_entry`, `_definition_problems`, `_live_orphans`, `_git_status`,
+`_live_status`, `_atomic_write_text`, `cmd_publish`, `_place_block`, `_wf_marker_in_fence`, and the
+`test_workflow.py` checks S/S2/S3. README's doc map matches `ls docs` exactly; its `sync.py` and
+`workflow.py` command tables match the registered verbs one for one.
+
+**Flagged, still not filled** (the Need bans new content): CONTRIBUTING's "Common changes" list has no
+entry for the workflow or `enable-workflow`.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **headings and quoted spans
+unchanged in all three documents** · **`git diff` == `git diff -w`** (7, 1 and 1 hunks — zero pure
+reflow) · run-on unchanged in all three (README 41 → 41, CONTRIBUTING 1 → 1, PLAYBOOK 45 → 45) · **all
+twelve suites green, 275/275**.
+
 ### 2026-07-23 — Documentation clean-up: `docs/RISKS.md` dispositions corrected (task `83bec886`)
 
 Wave 2, doc 3 of 6. **7 rows.** Audit table in `.workflow/audit-risks.md`.
