@@ -5,6 +5,56 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: `docs/ARCHITECTURE.md` framing corrected (task `83bec886`)
+
+Wave 2, doc 1 of 6, under the pilot's framing-only ruling. **11 rows, all ruled and applied.** The audit
+table is in `.workflow/audit-architecture.md`; it dies with `reset`, so the rulings live here.
+
+**What the audit found.** The evergreen top of the file — `## Components` / `## Contracts` / `## Stack` —
+is **current and accurate**; one row (`claude/skills/` named `init-project-docs` alone, though `start-task`
+has shipped since 0.5.1) was its only defect. The staleness sits almost entirely in the **M2 design
+narrative**, which still described a machine that stopped existing at M5: `claude/agents/` "doesn't exist",
+a `PreToolUse` skip-warner (never built — `grep` finds it nowhere in `claude/` or `sync.py`), a status line
+"extending `statusline.py`" (M5 built `statusline_wf.py` beside it), a conductor "in the project's
+`CLAUDE.md`" (M5 built `claude/workflow/conductor.md`, read through sentinels), and an isolation boundary
+claiming "the real `~/.claude` is never touched" (M6 ships the machinery there). **The document contradicted
+itself** on the skip-warner: its own M5 section, 250 lines lower, records the drop.
+
+**The tier ruling — banner *and* inline past-tensing.** The doc supplies its own convention for a
+superseded milestone record: the M3 subsection carries a `Superseded by "M4 …"` banner and is otherwise
+left intact — a form the test suite asserts. The M2 narrative had no such banner. Banner-only was the
+cheaper, precedent-exact option and was **rejected**: it defers the work to the reader, who must still work
+out which claims it covers. That is tolerable for a feature note and not for a **safety** claim — a stale
+isolation boundary tells a reader that a live risk (RISKS #19, `install` hot-swapping a running
+`workflow.py`) does not exist. So the banner went in, mirroring M3's form, **and** the six false
+present-tense claims were past-tensed to read as what M2 designed against what M5/M6 built.
+
+**Two headings changed, both ruled** (a heading edit trips the freeze by design, so neither is silent): the
+section heading stopped at "M4 completing the step set" and was stamped `2026-07-14`, a day *earlier* than
+the last event it introduces; the M4 subsection heading said "building at Step 4" over a body reading
+"Built + hardened at Step 4 (2026-07-15)". M5/M6 were deliberately **not** added to the section heading —
+they are sibling `##` sections, not part of it.
+
+**Published blocks are hand-correctable.** Two rows sit inside prose the publish engine *wrote*. `publish`
+is gated on the step being current with a fresh receipt, and the marker is at `implementation`, so a
+re-publish was never available: the choice was hand-edit or leave permanently wrong. Both were corrected.
+M6's closing "**Doc debt, flagged not hidden**" bullet promised a fix that had already landed — a standing
+flag pointing at a defect that no longer exists teaches the next auditor to distrust the flags that are
+still real. M5's "outside `MANIFEST`" is a *live* claim naming a constant M6 deleted; "outside the bundle
+definition" keeps the claim and drops the corpse.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · quoted spans unchanged (three
+*added* — the section names the banner quotes, matching M3's form) · headings 26 → 26 with exactly the two
+ruled renames · **`git diff` == `git diff -w`, 12 hunks each, so zero pure reflow** · suites
+`seed_docs` 17/17, `publish` 21/21, `publish_modes` 52/52, `workflow` 38/38, `sync_bundle` 47/47,
+`skill_safety` 5/5 — **180/180**. Run-on 76 → 83: the +7 is entirely in prose *added* by these rows,
+written in the doc's established banner-and-bullet idiom, which the proxy scores as run-on wherever it
+appears (the M3 banner being mirrored scores the same). No pre-existing sentence was touched outside the
+11 rows.
+
+**Flagged, not filled** (the Need bans new content): `## Components` lists `install` / `capture` /
+`status` and omits `update` and the `enable-*` / `disable-*` verbs. Incomplete, not false.
+
 ### 2026-07-23 — Documentation clean-up: version fix shipped, pilot ruled (task `83bec886`)
 
 Implementation Phases 0–3. Logged in the turn the rulings closed (P1); `.workflow/` holds the working
