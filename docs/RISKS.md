@@ -320,7 +320,7 @@ even under the old false text, 16/16) — so it can disconfirm, never confirm. T
 agent** (not the shipped `challenger.md`) and **cold-arm only**: direction (b), "use the core as the
 standard," is untested, and its worst case — the injected, pinned core being a *prior version of the very
 document under change* (a live edge in this methodology repo, #28) — is trusted to the challenger's
-judgement, not mechanized. Consciously accepted (the honest position: strictly more honest than the deleted
+judgment, not mechanized. Consciously accepted (the honest position: strictly more honest than the deleted
 lie, still instructs hold-out, erosion not expected — *asserted, not measured*). The milestone's thinnest T2 corner.
 
 **#28 — the honest block's standard is a runtime-injection dependency, two faces (accepted at M7).** The
