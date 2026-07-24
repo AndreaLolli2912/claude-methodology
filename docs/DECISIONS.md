@@ -5,6 +5,61 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: the payload (`claude/`) — batch 2b (task `83bec886`)
+
+The riskiest batch — these files are **deployed and running this task**; the no-`install` constraint is
+what kept a repo edit from hot-swapping the live copies (RISKS #19). **4 framing rows** plus the
+six-invariant cross-site check. Audit in `.workflow/audit-payload.md`.
+
+**The payload held two internal contradictions the reader docs never had.**
+
+**Ruled — the round rule, `METHODOLOGY.md` realigned to the rulebook.** Its section *"One challenge pass,
+then settle"* said *"Default to **one** challenge round per step. Re-challenge only for a … blocking break
+— **not for material**"*. That contradicted the challenger's rulebook rule 5 (shipped since M3), the
+`challenger.md` agent, `METHODOLOGY.md`'s **own** per-step loop eleven lines earlier (*"that round is the
+point"*), and every recorded task (this one 10 rounds, M7 7, M5 9, M3 5). `git log -S` placed the
+one-round text at `3286f82` (M6, 0.4.0) in a docs-sync commit — **no `DECISIONS` entry ever ruled it**,
+and it appears nowhere in `docs/` but there. Because the change is normative, the operator ruled it: align
+`METHODOLOGY.md` to the rulebook — **material findings keep rounds going** — and keep the section's true
+half, the guard against thrashing (reversing a settled call, or treating a nit as a redesign mandate). The
+heading *"One challenge pass, then settle"* → *"Rounds until a clean one, then settle"* is the one ruled
+heading change (it trips the freeze by design). The M7 `CANON` lockstep was untouched — the realigned prose
+sits outside that block, and `test_workflow.py` stays 38/38.
+
+**Ruled — the always-on core's broken fallback command.** `claude/CLAUDE.md` offered
+`python ~/.claude/workflow/workflow.py start "…"` as *"which still works."* Measured: PowerShell passes the
+tilde through literally (`argv[1] = ~/.claude/…`), so it fails on this operator's platform — and the same
+bundle's `start-task` skill says exactly that (*"`~` doesn't expand in PowerShell/cmd"*) and is the feature
+built to replace it. Fixed to the `$HOME` form, and the bare `workflow.py reset` beside it too. **A caught
+regression:** the first fix quoted the whole path (`"$HOME/.claude/workflow/workflow.py" start`), which
+split the literal `workflow.py start` that `test_sync_bundle.py`'s check 12a asserts — the suite dropped to
+46/47. Quoting only the variable (`"$HOME"/.claude/workflow/workflow.py start`) keeps the literal
+contiguous *and* stays safe against a space in the home path. The instrument caught it before commit; back
+to 47/47.
+
+**Mechanical.** `METHODOLOGY.md`'s step table sent **Judgment** to `docs/DECISIONS.md`; the `RECIPE`
+publishes it to `docs/OVERVIEW.md` status (`block_key: "judgment"`, `anchor_slug: "current-status"`), the
+README's table already read *"OVERVIEW status"*, and OVERVIEW carries two `WF:judgment:*` blocks proving
+it. Corrected. The *"Deployed as"* header omitted the `start-task` skill and `statusline_wf.py` — the
+fourth site of an inventory omission already fixed in README and OVERVIEW; both named.
+
+**The six-invariant restyle produced zero edits.** The cross-site invariant check passed its substantive
+half: read side by side, each core invariant in `claude/CLAUDE.md` is a faithful compression of its
+`METHODOLOGY.md` full-reference rule, and `METHODOLOGY.md`'s extra detail (R1's override asymmetry, R3's
+dropped "avoid menus" note) adds nothing the core denies. Numbering and the `R1/R2/D2/P1/P2/T2` tags agree
+at all three sites. Nothing to restyle — the framing-only ruling produced no discretionary change, exactly
+as the pilot predicted.
+
+**Left frozen, recorded.** `challenger.md`'s YAML `description` field carries a bare
+`python workflow.py prepare <step>` — Row 1's species, but it is trigger/steer text whose wording affects
+agent selection, so it stays frozen per the Need's tiering.
+
+**Verified.** Banned words zero introduced · **23 machine assertions hold** · the M7 `CANON` block
+byte-consistent across `rulebook.md` + `challenger.md`, no `You You` at the A2 splice · headings 15 → 15
+in `METHODOLOGY.md` with exactly the one ruled rename · **`git diff` == `git diff -w`** (1 and 3 hunks —
+zero pure reflow) · run-on unchanged (CLAUDE 10 → 10, METHODOLOGY 26 → 26) · **all twelve suites green,
+275/275**.
+
 ### 2026-07-23 — Documentation clean-up: README, PLAYBOOK, CONTRIBUTING — batch 2a closed (task `83bec886`)
 
 Wave 2, docs 4–6, and the end of **batch 2a**: all seven reader docs are done. **8 rows.** Audit in

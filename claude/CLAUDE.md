@@ -64,7 +64,8 @@ and throwaway scripts are untouched. Start one from Claude's chat with **`/start
 
 It scaffolds any missing project docs, runs the bootstrap, and opens the Need step — so you never type
 the deployed path yourself. (It's a thin front door over the manual
-`python ~/.claude/workflow/workflow.py start "…"`, which still works.) End the task with `workflow.py reset`. Turn on the
+`python "$HOME"/.claude/workflow/workflow.py start "…"`, which still works.) End the task with
+`python "$HOME"/.claude/workflow/workflow.py reset`. Turn on the
 ambient status-line indicator + nudge once per machine with `python sync.py enable-workflow`. The
 **full per-step loop** (draft, challenge, record, publish, advance) is in `~/.claude/METHODOLOGY.md`.
 
