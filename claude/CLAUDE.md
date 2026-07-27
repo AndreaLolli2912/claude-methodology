@@ -1,10 +1,10 @@
-# Working methodology — always-on core (v0.5.2)
+# Working methodology — always-on core (v0.5.3)
 
 > Personal, loaded in every project. These are the invariants I don't skip.
 > The full rule set (Requirements / Project / Development / Testing + the OODA
 > mapping + the doc-naming convention) lives in `~/.claude/METHODOLOGY.md` — read it
 > when a situation goes beyond this core. A project's own `CLAUDE.md` may override.
-> This is a living hypothesis (v0.5.2): when a rule misfires, revise it and log why.
+> This is a living hypothesis (v0.5.3): when a rule misfires, revise it and log why.
 
 ## Operate as a loop (OODA)
 **Observe** (gather / elicit) → **Orient** (synthesize; restate the shared model;
@@ -64,7 +64,8 @@ and throwaway scripts are untouched. Start one from Claude's chat with **`/start
 
 It scaffolds any missing project docs, runs the bootstrap, and opens the Need step — so you never type
 the deployed path yourself. (It's a thin front door over the manual
-`python ~/.claude/workflow/workflow.py start "…"`, which still works.) End the task with `workflow.py reset`. Turn on the
+`python "$HOME"/.claude/workflow/workflow.py start "…"`, which still works.) End the task with
+`python "$HOME"/.claude/workflow/workflow.py reset`. Turn on the
 ambient status-line indicator + nudge once per machine with `python sync.py enable-workflow`. The
 **full per-step loop** (draft, challenge, record, publish, advance) is in `~/.claude/METHODOLOGY.md`.
 

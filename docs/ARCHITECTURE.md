@@ -14,7 +14,8 @@ no code change):
   reference), `claude/VERSION` + `claude/CHANGELOG.md` (version + release history), and the two
   status-line renderers `claude/statusline.py` (model | effort | context | quota) and
   `claude/statusline_wf.py` (the same, plus a `wf:<step>:<state>` segment).
-- **`claude/skills/`** — the `init-project-docs` docs-scaffolding skill.
+- **`claude/skills/`** — the `init-project-docs` docs-scaffolding skill and the `start-task`
+  workflow-bootstrap skill.
 - **`claude/hooks/`** — `check_version.py`, the SessionStart update-check hook.
 - **`claude/workflow/` + `claude/agents/`** — the six-step adversarial workflow machinery (the
   `workflow.py` spine, the challenger's rulebook, the per-step conductor, the nudge hook, and the
@@ -58,17 +59,25 @@ the script, and vice versa.
 | Git | Version control + multi-machine sync transport | Repo is the source of truth; clone/pull/push is the sync path |
 | Markdown | Format of the methodology + these docs | Claude Code loads `CLAUDE.md`/skills as Markdown; human-readable |
 
-## Workflow machinery (M2 designed → M3 Need slice built → M4 completing the step set; 2026-07-14)
+## Workflow machinery (M2 designed → M3 Need slice built → M4 publish engine built; 2026-07-15)
 
 <!-- WF:anchor:architecture-sections -->
 
 <!-- WF:arch:workflow-machinery:start -->
 
+> **Superseded in part by "M5 — the control layer" and "M6 — the directory-whitelist transport"
+> (below).** Kept as the dated M2 design record, in the shape the M3 subsection uses. Mechanisms it
+> describes were replaced after M2: `claude/agents/` now exists and ships; the `PreToolUse` skip-warner
+> was dropped on measured evidence at M5 and never built; the status line became a separate
+> `claude/statusline_wf.py`; the conductor became a shipped file the nudge reads through sentinels; and
+> the throwaway-test-project isolation ended when M5 and M6 self-hosted the machinery into live
+> `~/.claude`. Each is marked inline below. Read the M5 and M6 sections for the current design.
+
 > A second, independent subsystem: the machinery that makes the six-step adversarial workflow
 > (`docs/WORKFLOW.md`) actually *run*. Designed and de-risked in milestone M2; the throwaway
-> spike that proves it is Step 4, and nothing here ships until M3+. The settled **need** is in
-> `OVERVIEW` (2026-07-13, "Current status"); the settled **approach** is in `DECISIONS`
-> (2026-07-14); this section is the settled **structure** (Step 3, Architecture).
+> spike that proved it was Step 4, and nothing here shipped until M3+ — from M3 on it ships with the
+> bundle. The settled **need** is in `OVERVIEW` (2026-07-13, "Current status"); the settled **approach**
+> is in `DECISIONS` (2026-07-14); this section is the settled **structure** (Step 3, Architecture).
 
 **The one principle that shapes everything below:** a single deterministic script is the sole
 *independent author* of every truth signal, so the model never vouches for its own work. The
@@ -84,31 +93,39 @@ entry for why this replaced a same-author first draft.
 - **The marker file — `.workflow/marker.json`** in the project being worked on. The live task's
   state (contract below). Gitignored and ephemeral: it is *this task's* memory, not the
   project's — the committed docs stay the cross-task memory. No marker present = machinery inert.
-- **One challenger agent — `claude/agents/challenger.md`** (a net-new directory; today only
-  `claude/hooks/` exists). *One adaptable file*, not one per step: the nine rules are constant,
+- **One challenger agent — `claude/agents/challenger.md`** (a net-new directory at the time —
+  `claude/hooks/` was then the only bundled one; `claude/agents/` ships today). *One adaptable
+  file*, not one per step: the nine rules are constant,
   and each step's specifics arrive in the context bundle the script assembles. (WORKFLOW.md calls
   "a specialist per step" the principle and leaves file-vs-adaptable a build detail — this is that
   detail, settled as one file for the spike; it doesn't prejudge the eventual real system.)
-- **Two hooks — both read-only on the marker, neither ever blocking:**
-  - a `UserPromptSubmit` **nudge**: if the current step is a draft with no fresh receipt, it
-    injects "a challenge is owed for step X"; silent otherwise. It self-silences because
+- **Two hooks — both read-only on the marker, neither ever blocking. M2 designed both; only the
+  nudge was built:**
+  - a `UserPromptSubmit` **nudge** (**built at M5**): if the current step is a draft with no fresh
+    receipt, it injects "a challenge is owed for step X"; silent otherwise. It self-silences because
     every-turn reminders get tuned out.
-  - a `PreToolUse` **skip-warner** on Write/Edit: if *code* is being written while we're still
+  - a `PreToolUse` **skip-warner** on Write/Edit — **designed here, dropped at M5 on measured
+    evidence and never built** (see "M5 — the control layer" below): if *code* is being written while we're still
     before the Implementation step, it uses `permissionDecision:"ask"` to make the human
     consciously confirm — an "are you sure?", never a hard block. It tells code from docs by file
     extension plus a known-artifact whitelist (a folder rule would misfire on this repo's
     root-level markdown and on artifact writes).
-- **The status line** extends `statusline.py` to show the current step and each receipt's state
-  (fresh / stale / missing), by importing the one shared function from `workflow.py`.
-- **The conductor** is a few lines in the project's `CLAUDE.md` that tell the model the per-step
-  loop (below). It is model-mediated, so it *can* be skipped — which is exactly why the nudge and
-  the visible receipts exist.
+- **The status line** — M2 designed it as an extension of `statusline.py`, showing the current step
+  and each receipt's state (fresh / stale / missing) by importing the one shared function from
+  `workflow.py`. **M5 built it as a separate `claude/statusline_wf.py` instead**, so a broken
+  `workflow.py` can never blank the base line.
+- **The conductor** — M2 designed it as a few lines in the project's `CLAUDE.md` telling the model
+  the per-step loop (below). **M5 built it as a shipped `claude/workflow/conductor.md` that the nudge
+  reads through sentinels.** Either way it is model-mediated, so it *can* be skipped — which is
+  exactly why the nudge and the visible receipts exist.
 
-**Isolation boundary (why the experiment is safe — P4/P7).** The whole thing lives in one
-throwaway test project with its *own* `.claude/settings.json` carrying both the hooks and the
-status line. Confirmed against the Claude Code docs: `statusLine` and `hooks` are both honored at
-project scope, and project settings override user settings — so the real `~/.claude` is never
-touched or relied upon.
+**Isolation boundary (why the experiment was safe — P4/P7) — ended at M5/M6.** Through M2 the whole
+thing lived in one throwaway test project with its *own* `.claude/settings.json` carrying both the
+hooks and the status line. Confirmed against the Claude Code docs: `statusLine` and `hooks` are both
+honored at project scope, and project settings override user settings — so the real `~/.claude` was
+never touched or relied upon. **That boundary is gone.** M6 ships `claude/workflow/` and
+`claude/agents/` into live `~/.claude`, and `sync.py enable-workflow` writes the user
+`settings.json` — which is why an `install` can hot-swap a running `workflow.py` (RISKS #19).
 
 ### The marker file — the contract every part reads
 `.workflow/marker.json`, whose sole writer is `workflow.py`:
@@ -184,9 +201,9 @@ real cost. Accept-and-document stays sound precisely because the light never ove
 - **Backward movement / regression.** `current_step` only advances, but the workflow's own rules
   (reopen on contradiction; a no-go at Judgment sends work back) need a way to step back. The spike
   will not exercise it — flagged as not-yet-covered, not pretended-handled.
-- **Deploying whole `agents/`/`hooks/` directories.** `sync.py` copies file-by-file; shipping the
-  machinery (M6) needs a directory-copy change. To be logged in `RISKS` at Shipping (M6); not
-  an M2 problem.
+- **Deploying whole `agents/`/`hooks/` directories (closed in M6 — see the M6 section below).**
+  `sync.py` then copied file-by-file; shipping the machinery (M6) needed a directory-copy change.
+  M6 delivered it by replacing the per-file `MANIFEST` with a named whitelist walked from disk.
 
 ### M3 walking skeleton — the Need slice (settled 2026-07-14)
 
@@ -265,7 +282,7 @@ lives at `docs/draft-<step>.md`, not `docs/<step>.md` — a bare `docs/architect
 `tools/wf_drift_guard.py` byte-compares the repo→test-project copy before each run. Residual
 real-system/M4/M5 tripwires are logged in RISKS #10–12.
 
-### M4 — completing the step set: the publish engine (Architecture settled 2026-07-14; building at Step 4)
+### M4 — completing the step set: the publish engine (Architecture settled 2026-07-14; built at Step 4 2026-07-15)
 
 > M4 adds the four remaining review-style rows and generalizes the M3 publish half from "one
 > single-writer-prose slice" into a data-driven engine that writes the real doc **shapes**. Need + Design +
@@ -405,7 +422,7 @@ in a self-ignoring `.workflow/` (`start` writes its `.gitignore`: `*`),
 so `git add -A` is safe in any repo by construction; `reset` clears the drafts and
 `nudge-state.json` and spares `.gitignore`. `sync.py` ships six named files and gains
 `enable-workflow`/`disable-workflow` (per-piece), writing only the user `~/.claude/settings.json`
-(outside MANIFEST, so `install` never reverts it and `capture` never commits it). Two write
+(outside the bundle definition, so `install` never reverts it and `capture` never commits it). Two write
 idioms, never mirrored — hooks *append* (a collection; `check_version.py` co-exists on
 SessionStart), `statusLine` *assigns* (single value) — and `enable_statusline` itself changes
 to preserve-the-script / rewrite-the-interpreter, or re-running it on a new box would silently
@@ -581,8 +598,9 @@ is a quiet informational nudge, not a gate.
   Bash) cannot mis-target the walk. The one cwd-sensitive call, `_git -C REPO_ROOT`, is
   likewise anchored; and install/capture print the resolved roots first, so a mis-root is
   visible immediately.
-- **Doc debt, flagged not hidden:** the hand-written `## Components` / `## Contracts` /
-  `## Stack` prose at the top of this file still describes the retired `MANIFEST`. It is
-  corrected in **Implementation**, the same turn `sync.py` changes (P2) — i.e. when the code
-  actually makes it stale — not now, while the code it describes is still live.
+- **Doc debt, flagged not hidden — since paid:** the hand-written `## Components` / `## Contracts` /
+  `## Stack` prose at the top of this file described the retired `MANIFEST`. It was corrected in
+  **Implementation**, the same turn `sync.py` changed (P2) — i.e. when the code actually made it
+  stale, not before. That prose now describes `BUNDLE_DIRS` / `BUNDLE_ROOT_FILES` / `IGNORE` and
+  the walk.
 <!-- WF:arch:directory-whitelist:end -->

@@ -7,7 +7,7 @@
 |---|---|---|---|
 | 1 | **Duplicated file manifest.** The bundle-owned path list used to be copy-pasted across two scripts. | Medium | Resolved — one bundle definition in `sync.py` (a directory whitelist since M6) |
 | 2 | **No cross-platform transport.** Old scripts were PowerShell-only; macOS/Linux couldn't install/capture. | Medium | Resolved & verified (Win + Linux) |
-| 3 | **Silent divergence between repo and `~/.claude`.** Edit live, forget to `capture` → next `install` overwrites your live edits. | High in theory / Low in practice | Overwrite doesn't occur in the repo-only workflow; read-only `status` readout planned |
+| 3 | **Silent divergence between repo and `~/.claude`.** Edit live, forget to `capture` → next `install` overwrites your live edits. | High in theory / Low in practice | Overwrite doesn't occur in the repo-only workflow; the read-only `sync.py status` readout **shipped 2026-07-13** |
 | 4 | **`sync.py install` overwrites the whole `~/.claude/CLAUDE.md`.** Unrelated personal instructions there are replaced (backed up, but not merged). | Medium | Documented in README |
 | 5 | **Root `CLAUDE.md` is gitignored** → not synced; a fresh clone won't have it, and its content only exists on the machine that created it. | Low | Accepted (by design) |
 | 6 | **Transport now requires Python 3.** A machine without Python can't install/capture. | Low | Accepted — user runs Python everywhere; stdlib-only |
@@ -15,14 +15,14 @@
 | 8 | **`sync.py` copied file-by-file.** Deploying the workflow machinery means shipping whole `agents/`/`hooks/`/`workflow/` directories, which the per-file `MANIFEST` couldn't express. | Low | **Resolved (M6)** — `sync.py` walks a named directory whitelist (`BUNDLE_DIRS`); a file in a named dir ships automatically |
 | 9 | **Workflow-machinery firing is model-mediated (~70–80%).** The deterministic + live layers are now proven; the residual is that the model *spawning the challenger* is a probabilistic act a hook cannot force. | Medium | Accepted/mitigated — live layer **proven** (smoke-test passed); a miss is made *visible*, not prevented |
 | 10 | **`publish` newline handling assumes a consistent-newline doc.** A doc mixing LF and CRLF is homogenized to its dominant ending on write. | Low | Accepted; docs now pinned LF via `.gitattributes` (`*.md text eol=lf`); revisit other in-place docs at real-system |
-| 11 | **`publish` has no compare-and-swap.** A concurrent external edit in the read→write window is lost; two concurrent mutating runs race on the atomic replace. | Low | Accepted for M3/M4 (sequential single-user CLI); an **M5 tripwire** once a hook can auto-fire `publish` |
+| 11 | **`publish` has no compare-and-swap.** A concurrent external edit in the read→write window is lost; two concurrent mutating runs race on the atomic replace. | Low | Open, inert — **M5 passed without meeting the condition**: its hooks are read-only and never write, so nothing can auto-fire `publish` |
 | 12 | **Sentinel matching was code-fence-blind and key-specific.** A column-0 sentinel inside a fence could match; the entry-guard only rejected the current step's key. | Low | **Resolved at M4** — key-agnostic entry guard + fail-closed fence guard (```/`~~~`/indented fences); safe *placement* around fenced markers still deferred |
 | 13 | **`publish` certifies the challenged DRAFT, not the ENTRY it writes.** The gate hashes `draft-<step>.md`; the published text comes from `publish-entry.md`, which is not tied to the receipt. | Low | **Mitigated at M4** — `record` clears any leftover entry (no stale prior-round entry can publish); a fresh-but-divergent entry is model-authored + human-reviewed (inherent residual) |
 | 14 | **`--update` to a wrong-but-existing section slug replaces the wrong section.** A typo'd `--section` that matches a *different* real section passes the `existing == 1` count check. | Low | Accepted (human-diff-gated) — the operator reviews the diff before commit; no slug registry |
-| 15 | **Later steps challenge a record that lacks every earlier correction.** `prior_settled` feeds challengers the *drafts*; challenge-forced corrections live only in the *entry*, and folding them back into a draft flips its receipt stale. | Medium | **Documented at M4**, **reproduced live at M5** (the gate held — see detail). Out of M5's scope; **re-homed to M7** (2026-07-15), whose theme is exactly this: the fidelity of what a challenger is shown |
-| 16 | **The machinery cannot run against this repo's own docs in place** (self-hosting gap). `ROOT` is the script's folder, so a `publish` from `claude/workflow/` targets `claude/workflow/docs/`, not `docs/`. Every live proof ran in an external sandbox on *copies*. | Low | Documented at M4 (found by the Shipping challenger) — coverage is equivalent (see detail); a real in-place run needs M6 deployment |
-| 17 | **Two writes surface a raw traceback instead of a clean refusal** — `cmd_prepare`'s bundle write and `_save_marker` (all verbs) are unguarded on `OSError`. | Low | Accepted at M4 — fails **loud**, not silent, so the honest floor holds; ugly under M5's hooks, revisit there |
-| 18 | **The canary proves the bundle was *read*, not that it was *fresh*.** `prepare` bundles whatever bytes its sources happen to hold; nothing checks them against the real files, so a stale warm source reaches the challenger under a green canary. | Medium | **Found at M5** (live, inside the Need step's own harness) — the copy-drift instance closes with M5's rooting fix; the general property does not. **Re-homed to M7** |
+| 15 | **Later steps challenge a record that lacks every earlier correction.** `prior_settled` feeds challengers the *drafts*; challenge-forced corrections live only in the *entry*, and folding them back into a draft flips its receipt stale. | Medium | **Documented at M4**, **reproduced live at M5** (the gate held — see detail). Out of M5's scope; re-homed to M7 (2026-07-15), then **deferred to M8** at M7's round-11 trim (2026-07-21) — on cost, not merit: it holds the theme's only measured harm |
+| 16 | **The machinery cannot run against this repo's own docs in place** (self-hosting gap). `ROOT` is the script's folder, so a `publish` from `claude/workflow/` targets `claude/workflow/docs/`, not `docs/`. Every live proof ran in an external sandbox on *copies*. | Low | **Resolved (M5 rooting + M6 deploy; proven 2026-07-22)** — the deployed `workflow.py` published this task's own blocks into the real docs in place |
+| 17 | **Two writes surface a raw traceback instead of a clean refusal** — `cmd_prepare`'s bundle write and `_save_marker` (all verbs) are unguarded on `OSError`. | Low | **Resolved at M5** — both writes now carry the D-9(iii) guard, so a locked `.workflow/` yields a clean one-line refusal instead of a traceback |
+| 18 | **The canary proves the bundle was *read*, not that it was *fresh*.** `prepare` bundles whatever bytes its sources happen to hold; nothing checks them against the real files, so a stale warm source reaches the challenger under a green canary. | Medium | **Found at M5** (live, inside the Need step's own harness) — the copy-drift instance closes with M5's rooting fix; the general property does not. Re-homed to M7, which reduced R-2 to the `context_hash` cleanup and **deferred the general half — now tracked as #32** |
 | 19 | **`sync.py install` hot-swaps the live machinery under a running task.** Once M5 deploys one global copy (D-1), the machinery that *runs* a task is the last installed snapshot of the machinery being *edited* — and freshness is hash-based, so a `receipt_state` or `artifact_path` change landing between `prepare` and `record` silently changes what a green receipt means. | Medium | **Found at M5 Design** (2026-07-15), reasoned not yet observed. **Structural, not occasional** — M6/M7 edit `workflow.py` and run through this workflow in this repo, so "install while a marker is live" is the development loop. No mitigation by construction; `sync.py status` is a readout he must remember, and the habit that causes it (`edit, then install`) is the recorded one |
 | 20 | **The marker/git walk-up has no HOME or depth bound.** `_walk_up_for_marker` and `_walk_up_for_git` climb toward the filesystem root; a `.workflow/marker.json` or `.git` in an *ancestor* of the cwd is taken as this project's. | Low | Accepted at M5 — harmless in practice (his projects are self-contained repos; HOME is not one); the deleted-cwd variant a reviewer raised isn't reproducible on Windows |
 | 21 | **`_write_settings` is non-atomic and its `.bak` names are second-granular.** A crash mid-write can truncate `settings.json`; two writes in the same second share one `*.bak` name, so the earlier backup is overwritten. | Low | Accepted at M5 (pre-existing `enable-*` pattern) — recover from an earlier `.bak` or git; observed benign during the M5 reversibility demo |
@@ -58,9 +58,9 @@ recover). In practice the sole developer **always edits in the repo and then ins
 live files directly** — so this overwrite essentially never happens, and the real-world severity is
 low. (If the workflow ever includes live edits again, the original High risk returns.) The benign gap
 that *does* matter is the reverse: after pulling or editing the repo you may forget to `install`,
-leaving the live `~/.claude` behind the repo. *Planned:* a **report-only `sync.py status`** that shows
-where you stand across GitHub ↔ repo ↔ live, so nothing is silently out of step (see OVERVIEW and the
-DECISIONS entry).
+leaving the live `~/.claude` behind the repo. ***Built* (2026-07-13):** a **report-only `sync.py status`**
+shows where you stand across GitHub ↔ repo ↔ live, so nothing is silently out of step (see OVERVIEW and
+the DECISIONS entry).
 
 **#4 — Global CLAUDE.md overwrite.** If the machine keeps other content in
 `~/.claude/CLAUDE.md`, install replaces it wholesale (backing it up first). *Fix:* split the
@@ -97,7 +97,8 @@ is by design: the machinery makes a miss **visible and hand-recoverable** (no re
 line fire in a real session, and it caught and fixed a nudge that was silently inert live (wrong output
 format). So the deterministic *and* live layers are now proven; the only residual is the model's own
 choice to spawn the challenger. A secondary observed limit: the skip-warner's confirmation *reason
-text* doesn't surface in the dialog (a generic prompt) — an M3 refinement, logged not solved.
+text* doesn't surface in the dialog (a generic prompt). That observation is what killed the piece — the
+skip-warner was dropped at M5 on measured evidence and never built.
 
 **#10 — publish newline homogenization (M3-safe).** `publish` detects a doc's dominant newline (`\r\n` if
 any CRLF is present, else `\n`) and re-applies it to the whole file on write. A *consistently* LF or CRLF
@@ -113,8 +114,10 @@ atomically replaces — with no mtime/hash check that the doc is unchanged since
 single-user CLI there is no concurrent writer, so the window is inert; the atomic write also guarantees the
 target is never left torn. It graduates to a real risk at **M5**, when a hook could auto-fire `publish`
 while an editor holds the doc open (a lost edit), or two invocations race on `os.replace` (the loser
-raises — now cleaned up, but still surfaced). *Fix when M5 lands:* a hash compare-and-swap (refuse if the
-doc changed since the read), or a lock.
+raises — now cleaned up, but still surfaced). **M5 landed without meeting that condition:** its hooks are
+read-only on the marker and never write — `ARCHITECTURE.md` records why ("concurrent hook processes corrupt
+a shared *append* file") — so nothing can auto-fire `publish` and the window stays inert. *Fix if a second
+writer ever appears:* a hash compare-and-swap (refuse if the doc changed since the read), or a lock.
 
 **#12 — sentinel matching was code-fence-blind + key-specific (resolved at M4).** Two gaps in the M3 publish:
 a column-0 sentinel line standing alone *inside a code fence* would be counted as a real block, and the
@@ -189,16 +192,21 @@ engine (with its own path resolution), *not* `cmd_publish`; and the live smoke-t
 **copies** of the real docs. *Why coverage is nonetheless equivalent:* the copies were byte-identical, and every
 doc-specific behaviour in the publish path (anchor count, marker identity, fence detection, newline style) is
 fully determined by those bytes — `cmd_publish` adds only the gate, the entry handling, and the newline restore,
-all of which the 124-check suite exercises directly. A genuine in-place run becomes possible once M6 deploys the
-machinery into a project (RISKS #8). Until then, "proven on the real docs" means *proven on their exact bytes*.
+all of which the 124-check suite exercises directly. **Closed 2026-07-22.** M5's rooting fix and M6's deploy
+made the in-place run real, and the documentation clean-up task (`83bec886`) is the proof: the deployed
+`workflow.py` published that task's own blocks — `WF:need:83bec886` into `OVERVIEW.md`, `WF:design:83bec886`
+into `DECISIONS.md` — straight into the committed docs. So "proven on the real docs" no longer needs the
+exact-bytes caveat.
 
 **#17 — two writes raise a raw traceback (accepted at M4).** `cmd_prepare`'s bundle write
 (`CONTEXT.write_bytes`) and `_save_marker` (used by every verb) are not wrapped in the `try/except OSError ->
 _fail()` that the rest of the script uses, so a locked or unwritable `.workflow/` surfaces a Python traceback
 instead of a clean one-line refusal. Accepted for M4 on the principle that decides the whole design: this fails
 **loud**, never silently green — no receipt is written, no doc is touched, so the honest floor is intact and the
-failure is impossible to mistake for success. It is a polish issue, not a correctness one. Revisit at **M5**,
-where a hook swallowing or mangling a traceback would make it genuinely confusing.
+failure is impossible to mistake for success. It is a polish issue, not a correctness one. **Fixed at M5**, for exactly the
+predicted reason: both writes now carry the D-9(iii) guard, whose own docstring names the hazard — a raw
+traceback "which the platform MANGLES under a hook" — so a locked or unwritable `.workflow/` yields a clean
+one-line refusal from every verb instead.
 
 **#19 — `install` hot-swaps the machinery under a live task (found at M5 Design, 2026-07-15).** Before M5 this
 was unreachable: the machinery could not run against a project in place, so there was no "live task" for an
@@ -212,8 +220,8 @@ the hooks reports drift between `claude/workflow/workflow.py` and `~/.claude/wor
 structural, not occasional** — M6 and M7 both edit `workflow.py` and run through this workflow in this repo, so
 "install while a marker is live" *is* the development loop. Related to but distinct from #16: that one says the
 machinery cannot self-host; this one says self-hosting brings its own hazard. *Deliberately recorded without a
-mitigation.* `sync.py status` (`sync.py:404`) reports repo-vs-live drift, but it is a **read-only readout he
-must remember to run**, and RISKS #3 still calls it "planned" — so it mitigates by habit, not by construction,
+mitigation.* `sync.py`'s `status` verb reports repo-vs-live drift, but it is a **read-only readout he
+must remember to run** — so it mitigates by habit, not by construction,
 and the habit that causes the swap is the one he actually has. M5's D-11 candidates (print `sync.py status` at
 `enable-workflow` time; refuse `start` when live differs from the repo) cover the *edges*, never an `install`
 run *during* a task. Revisit when M5's install lands and the loop is real.
@@ -312,7 +320,7 @@ even under the old false text, 16/16) — so it can disconfirm, never confirm. T
 agent** (not the shipped `challenger.md`) and **cold-arm only**: direction (b), "use the core as the
 standard," is untested, and its worst case — the injected, pinned core being a *prior version of the very
 document under change* (a live edge in this methodology repo, #28) — is trusted to the challenger's
-judgement, not mechanized. Consciously accepted (the honest position: strictly more honest than the deleted
+judgment, not mechanized. Consciously accepted (the honest position: strictly more honest than the deleted
 lie, still instructs hold-out, erosion not expected — *asserted, not measured*). The milestone's thinnest T2 corner.
 
 **#28 — the honest block's standard is a runtime-injection dependency, two faces (accepted at M7).** The

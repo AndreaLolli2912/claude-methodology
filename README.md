@@ -14,7 +14,7 @@ It has **two halves**:
    gates progress on a real challenge, and the project's docs write themselves as you go.
 
 The only requirement is **Python 3** (already on most machines — nothing to `pip install`). Current
-version **0.5.2** — pre-1.0 on purpose: this is a *living hypothesis*, revised when a rule misfires.
+version **0.5.3** — pre-1.0 on purpose: this is a *living hypothesis*, revised when a rule misfires.
 
 ---
 
@@ -76,9 +76,10 @@ settle. This half is *active* — it makes the rules fire on real work instead o
 It stays **off** until you turn it on for one task at a time.
 
 **Supporting pieces** that travel with the bundle: the `init-project-docs` skill (scaffolds a project's
-standard docs), an update-check hook (tells you when a newer version is published), a compact status
-line (model · effort · context · quota), and `sync.py` — one standard-library script that deploys
-everything and captures live edits back.
+standard docs), the `start-task` skill (the `/start-task` chat command that opens a workflow task), an
+update-check hook (tells you when a newer version is published), a compact status line (model · effort ·
+context · quota), and `sync.py` — one standard-library script that deploys everything and captures live
+edits back.
 
 ## How it all connects — the architecture
 
@@ -135,8 +136,9 @@ receipt, canary, publish) · `claude/workflow/rulebook.md` + `claude/agents/chal
 challenger's shared rules + the attacker) · `claude/workflow/conductor.md` (the per-step loop the core
 drives) · `claude/workflow/nudge.py` + `claude/statusline_wf.py` (the control layer) ·
 `claude/hooks/check_version.py` (update notice) · `claude/statusline.py` (the general status line) ·
-`claude/skills/init-project-docs/` (doc scaffolding) · `claude/CLAUDE.md` + `claude/METHODOLOGY.md`
-(the rules) · `claude/VERSION` + `claude/CHANGELOG.md` (release identity).
+`claude/skills/init-project-docs/` + `claude/skills/start-task/` (doc scaffolding · task bootstrap) ·
+`claude/CLAUDE.md` + `claude/METHODOLOGY.md` (the rules) · `claude/VERSION` + `claude/CHANGELOG.md`
+(release identity).
 
 ## The always-on core — six invariants + OODA
 
@@ -314,9 +316,11 @@ claude/                     # THE PAYLOAD — exactly what ships into ~/.claude
   statusline.py             #   compact status line (model · effort · context · quota)
   statusline_wf.py          #   workflow-aware step/receipt segment
   skills/init-project-docs/ #   scaffolds a project's standard docs
+  skills/start-task/        #   the /start-task chat command (the workflow bootstrap)
   agents/challenger.md      #   the adversarial challenger subagent
-  hooks/                    #   check_version.py (update notice) + nudge.py (challenge-owed nudge)
-  workflow/                 #   workflow.py (engine), rulebook.md (challenger rules), conductor.md (loop)
+  hooks/                    #   check_version.py (update notice)
+  workflow/                 #   workflow.py (engine), rulebook.md (challenger rules),
+                            #   conductor.md (loop), nudge.py (challenge-owed nudge)
 sync.py                     # THE TRANSPORT — one cross-platform, stdlib-only deploy/capture script
 docs/                       # this repo's own project docs (tracked in git; NOT shipped)
   OVERVIEW.md · DECISIONS.md · ARCHITECTURE.md · CONTRIBUTING.md · RISKS.md · PLAYBOOK.md · WORKFLOW.md · OPERATOR.md
@@ -352,8 +356,8 @@ recorded decision to live with it; full detail (what it is, why it bites, what t
 | 13 | `publish` certifies the challenged *draft*, not the *entry* it writes | Low | Mitigated (M4) — `record` clears stale entries; entry is human-reviewed |
 | 14 | `--update` to a wrong-but-existing section slug replaces the wrong section | Low | Accepted (human-diff-gated) |
 | 15 | **Later steps challenge a record lacking every earlier correction** (`prior_settled` feeds *drafts*) | Medium | Open — deferred to the "record's identity" milestone; it *bit live* this session |
-| 16 | The machinery can't run against this repo's own docs in place (self-hosting gap) | Low | Documented (M4) — coverage is equivalent; real in-place run needs deployment |
-| 17 | Two writes surface a raw traceback instead of a clean refusal | Low | Accepted — fails *loud*, not silent |
+| 16 | The machinery can't run against this repo's own docs in place (self-hosting gap) | Low | **Resolved** — M5's rooting fix + M6's deploy; proven 2026-07-22 by an in-place publish into these docs |
+| 17 | Two writes surface a raw traceback instead of a clean refusal | Low | **Resolved (M5)** — both writes guarded; a clean one-line refusal instead |
 | 18 | **The canary proves the bundle was *read*, not *fresh*** | Medium | Copy-drift half closed by the rooting fix; general property open |
 | 19 | **`install` hot-swaps the live machinery under a running task** | Medium | Accepted — structural in this repo; `sync.py status` + the pin discipline mitigate |
 | 20 | The marker/git walk-up has no HOME or depth bound | Low | Accepted — harmless in practice (self-contained repos) |
@@ -386,9 +390,9 @@ recorded decision to live with it; full detail (what it is, why it bites, what t
 
 ## Roadmap — what's next
 
-**Done and deployed (v0.5.0):** the always-on core; cross-platform `sync.py`; the `init-project-docs`
-skill; the update hook + status line; and the full six-step workflow — built across **M1–M7**, live in
-`~/.claude`, firing on its own. M6 shipped the directory-whitelist transport; **M7 made the challenge
+**Done and deployed (v0.5.3):** the always-on core + the 21 writing-style rules; cross-platform
+`sync.py`; the `init-project-docs` and `start-task` skills; the update hook + status line; and the full
+six-step workflow — built across **M1–M7**, live in `~/.claude`, firing on its own. M6 shipped the directory-whitelist transport; **M7 made the challenge
 harness honest about itself** (it stops telling the challenger it "knows only the bundle" or that a
 cold read is forced) — settled over a four-round Judgment in which *the harness caught its own verdict
 overclaiming its evidence*, exactly the defect the milestone removes.
@@ -406,8 +410,9 @@ overclaiming its evidence*, exactly the defect the milestone removes.
 
 ## For developers — working on the methodology itself
 
-**Mental model.** *Content* lives in `claude/` (the methodology + skills); *transport* lives at the
-root (`sync.py`); **the repo is the source of truth** and `~/.claude` holds deployed copies. (Use
+**Mental model.** *Content* lives in `claude/` (the methodology, skills, agents, hooks and the workflow
+machinery); *transport* lives at the root (`sync.py`); **the repo is the source of truth** and
+`~/.claude` holds deployed copies. (Use
 `python` on Windows, `python3` on macOS/Linux.)
 
 **The edit → run → see-it loop** (pick the direction that matches where you edited):

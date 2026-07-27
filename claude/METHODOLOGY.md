@@ -6,10 +6,11 @@
 > as a living document: when a rule proves wrong or missing in real use, revise it here
 > and record why in the project's decision log.
 >
-> **Version 0.5.2** (2026-07-21). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
-> reference → `~/.claude/METHODOLOGY.md`; doc scaffolding → the `init-project-docs` skill;
-> version + changelog + update-check hook → `claude/VERSION`, `claude/CHANGELOG.md`,
-> `claude/hooks/check_version.py`; status line → `claude/statusline.py`; and the **six-step
+> **Version 0.5.3** (2026-07-27). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
+> reference → `~/.claude/METHODOLOGY.md`; doc scaffolding + task bootstrap → the `init-project-docs`
+> and `start-task` skills; version + changelog + update-check hook → `claude/VERSION`,
+> `claude/CHANGELOG.md`, `claude/hooks/check_version.py`; status lines → `claude/statusline.py` + the
+> workflow-aware `claude/statusline_wf.py`; and the **six-step
 > adversarial workflow** (below) → `claude/workflow/` + `claude/agents/challenger.md`, activated
 > per machine with `python sync.py enable-workflow`. The workflow is the P1/P2 enforcement
 > mechanism earlier versions only anticipated: it makes the invariants *run* on a task instead of
@@ -160,7 +161,7 @@ the next task starts from a blank slate and still knows everything that was deci
 | 2. Design | Which approach we take, and why the alternatives lost | `docs/DECISIONS.md` |
 | 3. Architecture | The internal structure: the parts and the boundaries between them | `docs/ARCHITECTURE.md` |
 | 4. Implementation | The code, in small tested + commented blocks | code + tests |
-| 5. Judgment | Does the built thing actually meet the Need? Go / no-go | `docs/DECISIONS.md` |
+| 5. Judgment | Does the built thing actually meet the Need? Go / no-go | `docs/OVERVIEW.md` (status) |
 | 6. Shipping | What breaks in the real world; record the risk, harvest the lesson, commit | `RISKS` / `PLAYBOOK` / `CHANGELOG` |
 
 ### The per-step loop
@@ -191,11 +192,15 @@ Two steps differ in shape: **Implementation** has no single prose challenger —
 block by block and it earns no formal receipt (advance past it with `--force`, the real proof being
 the tests). **Shipping** has no auto-doc — the risk register, playbook, and commit stay hand-written.
 
-### One challenge pass, then settle
-Default to **one** challenge round per step. Re-challenge only for a genuine *blocking break* — not
-for material, minor, or wording points; fold those in and move on, or note them. Reversing a decision
-the human already made, or treating every challenger nit as a redesign mandate, manufactures endless
-rounds. Stop when a whole round changes nothing that matters and the human accepts.
+### Rounds until a clean one, then settle
+Go round by round, each round drilling into the last, until a whole round turns up nothing that
+*matters* — **blocking** (breaks a stated need or invariant) or **material** (real cost or risk
+without breaking one). Fold minor and wording points in and move on; they never force another round.
+This is the rulebook's rule 5, and the per-step loop above enforces it — a revised draft stales the
+receipt and re-runs the round, which is the point, not an obstacle. What manufactures *endless* rounds
+is a different thing: reversing a decision the human already settled, or treating every challenger nit
+as a redesign mandate. Guard against that — never against the second round a material finding earns.
+Stop when a clean round lands and the human accepts.
 
 ## Document naming convention
 

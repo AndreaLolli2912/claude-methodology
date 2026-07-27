@@ -302,5 +302,44 @@ tail revealed it).
 **How you know it worked:** the verdict's headline matches what the evidence can bear — "reassured, not
 proven" where a pass can't confirm — and a later reader can't mistake a conscious acceptance for a
 measurement. The adversarial reviewer, turned on the verdict itself, finds no claim dressed beyond its proof.
-**Pointers:** `DECISIONS.md` 2026-07-21 (M7 Judgment — the self-caught overclaim); `.workflow/draft-judgment.md`;
-RISKS #27; the "adversarial reviewer" and "green vs done" recipes above (2026-07).
+**Pointers:** `DECISIONS.md` 2026-07-21 (M7 Judgment — the self-caught overclaim); RISKS #27; the
+"adversarial reviewer" and "green vs done" recipes above (2026-07).
+
+## Run a terminal review over a whole diff — and keep the embedded evidence live
+**When you need this:** a large, many-commit change is finished and you want one final adversarial pass over
+the *whole* diff (not per-step), with the review's evidence embedded in the judgment artifact so a
+context-free reviewer reads the edits themselves, not a pointer.
+**Why embed, and why it bites:** a pointer ("see the decision log") is a prediction that the reviewer will
+go read it — the exact assumption an honest harness removes. So you embed a diffstat, counts, and a per-row
+ledger *in* the artifact. The trap: the artifact now carries a **snapshot**, and the task keeps committing
+after you capture it. A terminal review of this methodology's own doc clean-up embedded a 10-file diffstat,
+then two more fix-commits landed; the next review round read "10 files changed" against a 13-file branch and
+flagged the artifact for misrepresenting its own diff.
+**The path:**
+1) **Embed the evidence, not a pointer** — the branch diffstat, a one-line-per-change ledger, the shared-
+   count register, before/after proxy figures. Point *only* to durable, committed records (the decision log),
+   never to files a task-`reset` deletes (`.workflow/…`).
+2) **Re-capture every embedded snapshot on the final revision**, right before the vouching challenge — the
+   diffstat and any hunk/file counts drift with each new commit. Treat a hard number in the artifact as a
+   liability; where you can, cite the *auditable source* (a table of rounds) instead of a count that goes
+   stale ("four rounds" became wrong the moment a fifth ran).
+3) **Let the review run multiple rounds, and fold each round's accepted findings into the artifact** — the
+   rounds earn their cost: on the clean-up, rounds 2–3 caught two *genuinely dropped* deliverables (a
+   scheduled spelling sweep across a three-file lockstep; one evergreen survivor) that every per-file audit
+   had passed. A whole-diff reader sees what a per-file reader structurally cannot.
+4) **Know the convergence trap and hand the call to the human.** A round can never table *its own* findings,
+   so a self-certified "clean round" is unreachable — chase it and you loop forever on shrinking labeling
+   nits. Separate "found a real defect" (keep going) from "labeling lag in the artifact" (fold and move on),
+   and let the human judge rule GO once the substance is verified, recording the honest limit rather than
+   faking a clean round.
+5) **Respect the honest floor even to publish the verdict:** if a gated `publish` needs a fresh receipt, a
+   revised judgment draft must be re-challenged before it can be written to a committed doc — the verdict
+   doesn't get to skip the gate it just enforced on everyone else.
+**Gotchas:** the vouching challenge that finally certifies the artifact also can't table itself — name that
+structural gap in the artifact so the next reader doesn't mistake it for an oversight. Embedded counts and
+diffstats are the first thing to rot; a reviewer *with* the diff will catch it, which is the system working.
+**How you know it worked:** every claim in the judgment is checkable from what the artifact embeds; the
+re-captured diffstat matches `git diff` at settle; the review caught at least one thing the per-step passes
+missed; and the record states plainly which rounds found real defects and which found only its own lag.
+**Pointers:** `docs/DECISIONS.md` + `docs/OVERVIEW.md` 2026-07-27 (the doc clean-up Judgment, task
+`83bec886`); the "adversarial reviewer" and "green vs done" recipes above (2026-07).

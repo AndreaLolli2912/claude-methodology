@@ -5,6 +5,306 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-23 — Documentation clean-up: the payload (`claude/`) — batch 2b (task `83bec886`)
+
+The riskiest batch — these files are **deployed and running this task**; the no-`install` constraint is
+what kept a repo edit from hot-swapping the live copies (RISKS #19). **4 framing rows** plus the
+six-invariant cross-site check. Audit in `.workflow/audit-payload.md`.
+
+**The payload held two internal contradictions the reader docs never had.**
+
+**Ruled — the round rule, `METHODOLOGY.md` realigned to the rulebook.** Its section *"One challenge pass,
+then settle"* said *"Default to **one** challenge round per step. Re-challenge only for a … blocking break
+— **not for material**"*. That contradicted the challenger's rulebook rule 5 (shipped since M3), the
+`challenger.md` agent, `METHODOLOGY.md`'s **own** per-step loop eleven lines earlier (*"that round is the
+point"*), and every recorded task (this one 10 rounds, M7 7, M5 9, M3 5). `git log -S` placed the
+one-round text at `3286f82` (M6, 0.4.0) in a docs-sync commit — **no `DECISIONS` entry ever ruled it**,
+and it appears nowhere in `docs/` but there. Because the change is normative, the operator ruled it: align
+`METHODOLOGY.md` to the rulebook — **material findings keep rounds going** — and keep the section's true
+half, the guard against thrashing (reversing a settled call, or treating a nit as a redesign mandate). The
+heading *"One challenge pass, then settle"* → *"Rounds until a clean one, then settle"* is the one ruled
+heading change (it trips the freeze by design). The M7 `CANON` lockstep was untouched — the realigned prose
+sits outside that block, and `test_workflow.py` stays 38/38.
+
+**Ruled — the always-on core's broken fallback command.** `claude/CLAUDE.md` offered
+`python ~/.claude/workflow/workflow.py start "…"` as *"which still works."* Measured: PowerShell passes the
+tilde through literally (`argv[1] = ~/.claude/…`), so it fails on this operator's platform — and the same
+bundle's `start-task` skill says exactly that (*"`~` doesn't expand in PowerShell/cmd"*) and is the feature
+built to replace it. Fixed to the `$HOME` form, and the bare `workflow.py reset` beside it too. **A caught
+regression:** the first fix quoted the whole path (`"$HOME/.claude/workflow/workflow.py" start`), which
+split the literal `workflow.py start` that `test_sync_bundle.py`'s check 12a asserts — the suite dropped to
+46/47. Quoting only the variable (`"$HOME"/.claude/workflow/workflow.py start`) keeps the literal
+contiguous *and* stays safe against a space in the home path. The instrument caught it before commit; back
+to 47/47.
+
+**Mechanical.** `METHODOLOGY.md`'s step table sent **Judgment** to `docs/DECISIONS.md`; the `RECIPE`
+publishes it to `docs/OVERVIEW.md` status (`block_key: "judgment"`, `anchor_slug: "current-status"`), the
+README's table already read *"OVERVIEW status"*, and OVERVIEW carries two `WF:judgment:*` blocks proving
+it. Corrected. The *"Deployed as"* header omitted the `start-task` skill and `statusline_wf.py` — the
+fourth site of an inventory omission already fixed in README and OVERVIEW; both named.
+
+**The six-invariant restyle produced zero edits.** The cross-site invariant check passed its substantive
+half: read side by side, each core invariant in `claude/CLAUDE.md` is a faithful compression of its
+`METHODOLOGY.md` full-reference rule, and `METHODOLOGY.md`'s extra detail (R1's override asymmetry, R3's
+dropped "avoid menus" note) adds nothing the core denies. Numbering and the `R1/R2/D2/P1/P2/T2` tags agree
+at all three sites. Nothing to restyle — the framing-only ruling produced no discretionary change, exactly
+as the pilot predicted.
+
+**Left frozen, recorded.** `challenger.md`'s YAML `description` field carries a bare
+`python workflow.py prepare <step>` — Row 1's species, but it is trigger/steer text whose wording affects
+agent selection, so it stays frozen per the Need's tiering.
+
+**Verified.** Banned words zero introduced · **23 machine assertions hold** · the M7 `CANON` block
+byte-consistent across `rulebook.md` + `challenger.md`, no `You You` at the A2 splice · headings 15 → 15
+in `METHODOLOGY.md` with exactly the one ruled rename · **`git diff` == `git diff -w`** (1 and 3 hunks —
+zero pure reflow) · run-on unchanged (CLAUDE 10 → 10, METHODOLOGY 26 → 26) · **all twelve suites green,
+275/275**.
+
+### 2026-07-23 — Documentation clean-up: README, PLAYBOOK, CONTRIBUTING — batch 2a closed (task `83bec886`)
+
+Wave 2, docs 4–6, and the end of **batch 2a**: all seven reader docs are done. **8 rows.** Audit in
+`.workflow/audit-readme-playbook-contributing.md`.
+
+**Ruled — the content/transport sentence names the four bundle directories.** README and CONTRIBUTING both
+said *"Content lives in `claude/` (the methodology + skills)"*, understating a bundle whose `BUNDLE_DIRS`
+are `skills, agents, hooks, workflow` — by each document's own content/transport split, the challenger
+agent, the update hook and the whole workflow engine are content too. This was the row the staleness sweep
+carried forward unruled; auditing README found its second site, so both moved together.
+
+**Ruled — the roadmap stamp moves to v0.5.2 and names what shipped.** *"Done and deployed (v0.5.0)"* sat
+in a document whose own opening line reads *"Current version **0.5.2**"*. Naming `/start-task` (0.5.1) and
+the writing-style rules (0.5.2) is not new content: the README already documents both at length; only the
+roadmap list never caught up.
+
+**The mirror obligation, and a finding that cuts the other way.** README carries a summary of the RISKS
+table, so this session's closes oblige it under P2 — rows 16 and 17 now read Resolved. But the mirror was
+**ahead** of the register on two rows: README's #3 already said *"`status` readout **added**"* and its #15
+already named the record's-identity milestone, while `RISKS.md` still said "planned" and "re-homed to M7".
+Two of the four dispositions corrected in the register yesterday were already right in the README. The
+summary was maintained; the source was not.
+
+**Mechanical.** `nudge.py` was filed under `hooks/` in the repository-layout block though it ships in
+`claude/workflow/` — and the README's own component map says so correctly forty lines earlier
+(`claude/workflow/nudge.py`), so the block was wrong twice: wrong directory, and omitted from the right
+one. The `start-task` skill was missing from all three places the README inventories the bundle.
+`PLAYBOOK.md` pointed at `.workflow/draft-judgment.md` as evidence — a file `reset` deletes and git never
+tracked, so the pointer dangles; the durable citation beside it (`DECISIONS.md` 2026-07-21) already holds
+the evidence, which is the lesson that recipe set teaches.
+
+**Verified correct, recorded so coverage is visible.** Every `PLAYBOOK.md` code pointer resolves —
+`_bundle_files`, `_owns_root_entry`, `_definition_problems`, `_live_orphans`, `_git_status`,
+`_live_status`, `_atomic_write_text`, `cmd_publish`, `_place_block`, `_wf_marker_in_fence`, and the
+`test_workflow.py` checks S/S2/S3. README's doc map matches `ls docs` exactly; its `sync.py` and
+`workflow.py` command tables match the registered verbs one for one.
+
+**Flagged, still not filled** (the Need bans new content): CONTRIBUTING's "Common changes" list has no
+entry for the workflow or `enable-workflow`.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **headings and quoted spans
+unchanged in all three documents** · **`git diff` == `git diff -w`** (7, 1 and 1 hunks — zero pure
+reflow) · run-on unchanged in all three (README 41 → 41, CONTRIBUTING 1 → 1, PLAYBOOK 45 → 45) · **all
+twelve suites green, 275/275**.
+
+### 2026-07-23 — Documentation clean-up: `docs/RISKS.md` dispositions corrected (task `83bec886`)
+
+Wave 2, doc 3 of 6. **7 rows.** Audit table in `.workflow/audit-risks.md`.
+
+**A risk register ages differently from prose.** Its rows carry *forward promises* — "planned", "revisit at
+M5", "re-homed to M7" — and four of those milestones have since passed. So the defects here were stale
+**dispositions**, not stale descriptions, and in three cases the document already argued with itself:
+#19's detail says outright *"**RISKS #3 still calls it 'planned'**"*, while #24 and #25 carry their M7
+updates and #11/#16/#17 do not.
+
+**Ruled — #16 and #17 marked Resolved**, following the convention #1/#2/#7/#8/#12 already use (Severity
+stays; Status reads `Resolved (M#) — <what closed it>`; the detail keeps its "documented at M4" narration
+and gains a dated close). Annotating in place was the alternative and was rejected: it makes the table
+unscannable, since a reader would have to parse a sentence to learn whether a row is open. Leaving them
+open was rejected because **#16 asserts something demonstrably false** — *"the machinery has never run its
+own CLI against these real docs in place"* — while the blocks disproving it sit in this repo.
+
+**#16 is closed, and this task is the proof.** M5's rooting fix plus M6's deploy made the in-place run
+real: the deployed `workflow.py` published this task's own blocks — `WF:need:83bec886` into `OVERVIEW.md`,
+`WF:design:83bec886` into `DECISIONS.md` — straight into the committed docs. The self-hosting gap the M4
+Shipping challenger found is gone, and "proven on the real docs" no longer needs its exact-bytes caveat.
+
+**#17 was fixed at M5 for exactly the predicted reason.** Both named writes now carry the D-9(iii) guard,
+whose docstring names the hazard the risk predicted — a raw traceback *"which the platform MANGLES under a
+hook"*.
+
+**Mechanical.** #3's `sync.py status` shipped 2026-07-13 (`def status() -> int:`, registered as a
+subcommand) — corrected in its Status cell, its detail, and #19's cross-reference. #11's "M5 tripwire"
+condition **passed unmet**: M5's hooks are read-only and never write, so nothing can auto-fire `publish`;
+the row stays open and inert, only its milestone reference expired. #15 went M7 → **M8** at M7's round-11
+trim. #18's general half is already row **#32**, and neither pointed at the other. #9's closing clause
+described a limit of the skip-warner as a pending M3 refinement; that observation is what killed the
+piece, which was dropped at M5 and never built.
+
+**A drifted citation, fixed.** #19 cited `sync.py:404` for the `status` verb; line 404 is
+`_deregister_hook` and `status()` is at :677. Replaced with the verb name — a name survives an edit, a
+line number does not. This is the failure mode the audit method already guards against by quoting
+snippets instead of line numbers; it had already happened here.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **headings unchanged** · quoted
+spans: one *addition* (the docstring quoted above), **zero changed** — an earlier revision capitalized an
+existing span by moving it sentence-initial and was restructured to keep it byte-identical ·
+**`git diff` == `git diff -w`, 9 hunks each — zero pure reflow** · run-on 45 → 48, all in the added
+closing paragraphs · suites **190/190**.
+
+### 2026-07-23 — Documentation clean-up: `docs/OVERVIEW.md` framing corrected (task `83bec886`)
+
+Wave 2, doc 2 of 6. **5 rows** — four in OVERVIEW, one against `docs/WORKFLOW.md`. Audit table in
+`.workflow/audit-overview.md`; it dies with `reset`, so the rulings live here.
+
+**The Need had already tiered this document, so the audit applied that split rather than reopening it:**
+`OVERVIEW (top sections)` is evergreen, `OVERVIEW's "Current status"` is history, fact-only. The live
+surface was therefore lines 1–35. The dated zone below swept **clean** — its stale-looking phrases
+("`sync.py`'s MANIFEST doesn't ship `workflow/*`", "**not built yet**", "M1–M5 are done") are all
+date-scoped and were true when written.
+
+**Ruled — stage 5 reads `Done`, and stops citing a plan that lists nothing.** The Roadmap cell
+contradicted itself in six words ("Building — **M1–M7 complete**") and closed by citing `docs/WORKFLOW.md`
+for "later milestones remain" — a document whose build plan ends at M7 and now closes with "**Nothing left
+open here.**" Keeping "Building" was the defensible alternative, since RISKS #15/#18 stand open and a
+forced cold read is unbuilt; it was rejected because the self-contradiction is what a reader trips on
+first. The cell now names what is actually open (RISKS #15/#18, a prospective M8) instead of pointing at
+an empty list. **This staleness was one commit old:** `fa5f844` marked M5/M6/M7 passed and resolved
+WORKFLOW's last open item, which is what made the citation false — the cross-document coupling the
+consistency register exists to catch, caught by it.
+
+**Ruled — "What it is" names the machinery and points onward.** The opening paragraph named 4 of the
+bundle's 14 shipped files and omitted the entire six-step workflow machinery, the thing CHANGELOG 0.4.0
+calls the headline shipment and this same file's Roadmap calls the active work. Full enumeration was
+rejected: the same list would then live in two documents and drift, which is the defect class this task
+exists to close. `ARCHITECTURE.md`'s Components section keeps the file-by-file inventory.
+
+**Mechanical.** Stage 5 said the workflow was `deployed (v0.5.0)`; CHANGELOG **0.4.0 — 2026-07-17** is the
+deployment ("The six-step adversarial workflow now ships and runs … deployed by `sync.py`") and 0.5.0 is
+M7's harness honesty. Corrected to `v0.4.0`.
+
+**Correcting the pilot audit.** `docs/WORKFLOW.md`'s **M3 row carried no `✓ PASSED` marker**, alone among
+M1–M7. The pilot's Row 6 asserted "M1 through M4 each read `✓ PASSED (date)`" and so fixed only M5/M6/M7 —
+that assertion was wrong about M3, and the gap survived `fa5f844`. A reader scanning the build plan for
+pass markers still concluded one milestone was outstanding, which is the exact defect Row 6 set out to
+close, left one row short. M3's own row records that it passed ("**proved all four proof items** on a
+3-round toy-Need dogfood"). Marker added, matching its six siblings.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · **OVERVIEW's 6 headings and all
+13 quoted spans unchanged** · every edit sits **above the `current-status` anchor**, so none of its 15
+`WF:` markers or managed blocks was touched · **`git diff` == `git diff -w` on both files — zero pure
+reflow** · run-on OVERVIEW 102 → 102, WORKFLOW 68 → 68 · suites `seed_docs` 17/17, `publish` 21/21,
+`publish_modes` 52/52, `workflow` 38/38, `sync_bundle` 47/47, `skill_safety` 5/5, `scaffold_docs` 10/10 —
+**190/190**.
+
+### 2026-07-23 — Documentation clean-up: `docs/ARCHITECTURE.md` framing corrected (task `83bec886`)
+
+Wave 2, doc 1 of 6, under the pilot's framing-only ruling. **11 rows, all ruled and applied.** The audit
+table is in `.workflow/audit-architecture.md`; it dies with `reset`, so the rulings live here.
+
+**What the audit found.** The evergreen top of the file — `## Components` / `## Contracts` / `## Stack` —
+is **current and accurate**; one row (`claude/skills/` named `init-project-docs` alone, though `start-task`
+has shipped since 0.5.1) was its only defect. The staleness sits almost entirely in the **M2 design
+narrative**, which still described a machine that stopped existing at M5: `claude/agents/` "doesn't exist",
+a `PreToolUse` skip-warner (never built — `grep` finds it nowhere in `claude/` or `sync.py`), a status line
+"extending `statusline.py`" (M5 built `statusline_wf.py` beside it), a conductor "in the project's
+`CLAUDE.md`" (M5 built `claude/workflow/conductor.md`, read through sentinels), and an isolation boundary
+claiming "the real `~/.claude` is never touched" (M6 ships the machinery there). **The document contradicted
+itself** on the skip-warner: its own M5 section, 250 lines lower, records the drop.
+
+**The tier ruling — banner *and* inline past-tensing.** The doc supplies its own convention for a
+superseded milestone record: the M3 subsection carries a `Superseded by "M4 …"` banner and is otherwise
+left intact — a form the test suite asserts. The M2 narrative had no such banner. Banner-only was the
+cheaper, precedent-exact option and was **rejected**: it defers the work to the reader, who must still work
+out which claims it covers. That is tolerable for a feature note and not for a **safety** claim — a stale
+isolation boundary tells a reader that a live risk (RISKS #19, `install` hot-swapping a running
+`workflow.py`) does not exist. So the banner went in, mirroring M3's form, **and** the six false
+present-tense claims were past-tensed to read as what M2 designed against what M5/M6 built.
+
+**Two headings changed, both ruled** (a heading edit trips the freeze by design, so neither is silent): the
+section heading stopped at "M4 completing the step set" and was stamped `2026-07-14`, a day *earlier* than
+the last event it introduces; the M4 subsection heading said "building at Step 4" over a body reading
+"Built + hardened at Step 4 (2026-07-15)". M5/M6 were deliberately **not** added to the section heading —
+they are sibling `##` sections, not part of it.
+
+**Published blocks are hand-correctable.** Two rows sit inside prose the publish engine *wrote*. `publish`
+is gated on the step being current with a fresh receipt, and the marker is at `implementation`, so a
+re-publish was never available: the choice was hand-edit or leave permanently wrong. Both were corrected.
+M6's closing "**Doc debt, flagged not hidden**" bullet promised a fix that had already landed — a standing
+flag pointing at a defect that no longer exists teaches the next auditor to distrust the flags that are
+still real. M5's "outside `MANIFEST`" is a *live* claim naming a constant M6 deleted; "outside the bundle
+definition" keeps the claim and drops the corpse.
+
+**Verified.** Banned words zero introduced · 23 machine assertions hold · quoted spans unchanged (three
+*added* — the section names the banner quotes, matching M3's form) · headings 26 → 26 with exactly the two
+ruled renames · **`git diff` == `git diff -w`, 12 hunks each, so zero pure reflow** · suites
+`seed_docs` 17/17, `publish` 21/21, `publish_modes` 52/52, `workflow` 38/38, `sync_bundle` 47/47,
+`skill_safety` 5/5 — **180/180**. Run-on 76 → 83: the +7 is entirely in prose *added* by these rows,
+written in the doc's established banner-and-bullet idiom, which the proxy scores as run-on wherever it
+appears (the M3 banner being mirrored scores the same). No pre-existing sentence was touched outside the
+11 rows.
+
+**Flagged, not filled** (the Need bans new content): `## Components` lists `install` / `capture` /
+`status` and omits `update` and the `enable-*` / `disable-*` verbs. Incomplete, not false.
+
+### 2026-07-23 — Documentation clean-up: version fix shipped, pilot ruled (task `83bec886`)
+
+Implementation Phases 0–3. Logged in the turn the rulings closed (P1); `.workflow/` holds the working
+tables and `reset` deletes them, so the rulings live here.
+
+**Phase 1 — Job 1 proved.** `claude/METHODOLOGY.md` headered `0.5.1` while `VERSION` read `0.5.2`, so
+check 14d failed on a real doc bug and 14a on its own stale literal. Both fixed; 14a updated as the
+deliberate per-release anchor its line 244 declares it to be, never de-armed. **The suite went 45/47 →
+47/47, all twelve suites green** — the Need's red→green signal, met exactly. Commit `d6d28a3` on `main`;
+the workflow step records went to `main` separately (`c3ed10a`) because they document decisions already
+made and stay true whether or not the style pass merges. Branched `docs-cleanup` off the green `main`.
+
+**Phase 0 — two findings that shaped everything after.** The frozen-literal inventory was derived by
+scanning 18 code files against the 18 documents. Defining "machine-asserted" as mere co-occurrence
+returned 176 rows led by `workflow`, `decision` and `operator` — engine step names that are also
+ordinary English — so that definition was rejected as unreadable and replaced by one that reads the
+actual assertion sites. The result: **five of the eleven edited documents are asserted by nothing**
+(README, WORKFLOW, CONTRIBUTING, PLAYBOOK, RISKS have zero code references), while **`OVERVIEW.md` and
+`ARCHITECTURE.md` hold every editable `WF:` sentinel** — the two files where a careless edit breaks the
+publish engine rather than merely reading badly. Fold (b) resolved: **not vacuous.** 102 quoted-span
+candidates survive in edited files. **Operator ruled: freeze all 102 as a superset** — over-collecting
+costs review noise on the few spans that legitimately change; under-collecting drops a real quotation
+silently.
+
+**Sequencing changed by ruling.** The Design audited all eleven files before the pilot; the Architecture
+let the pilot shrink the plan. Auditing everything first would spend the cost before the decision that
+could cut it, so the operator ruled **pilot-first**: audit and edit `docs/WORKFLOW.md` alone, then size
+the rest against what it actually found.
+
+**Phase 3 — the pilot, and ten ruled rows.** `docs/WORKFLOW.md` still called itself "a design spec, **not
+yet built**" while the machinery it describes has shipped since 0.4.0 and was running the very task
+auditing it. Rows 2, 3, 4 and 8 all descended from that one premise. Ruled and applied: the doc is **the
+spec the build followed**; the opening status block is **refreshed rather than frozen** — the history
+freeze protects entries that *record* events, and this one claimed a present state that the document's own
+build plan refuted four screens later; M5, M6 and M7 gain the `✓ PASSED` markers M1–M4 already carried;
+the bundle-directory count moves from three to four to match `sync.py`'s `BUNDLE_DIRS` (the code,
+ARCHITECTURE, CONTRIBUTING and README already agreed — WORKFLOW alone was wrong); bundle-vs-plugin moves
+from "still open" to resolved, with the reason recorded; Step 4's attacker team is described as **designed
+and still unbuilt**, since `implementation` has no challenge recipe at all; and the `/`-commands bullet
+re-leads with its decision instead of the word "Open" it had already answered.
+
+**Phase 3's real result — the plan shrank.** The pilot was built to be able to fail, and it did something
+better than confirm: **the discretionary style pass produced zero edits.** Run-on went 67 → 68, and the +1
+is prose added for the corrected status block. All 42 flagged evergreen sentences read as one idea each,
+with em-dashes doing parenthetical work rather than gluing clauses. The single banned-word hit was a **false
+positive** — "the fact that reshaped the whole task" is a noun plus a relative clause, not the filler
+phrase — so the evergreen docs carry **zero** genuine banned words and the tripwire is purely a regression
+guard. **Operator ruled: the remaining six reader docs get a framing-only pass**, dropping the plan's
+largest cost item on measured evidence.
+
+**Verification.** 23 machine assertions hold; headings unchanged; all 21 quoted spans in the pilot doc
+unchanged; **`git diff` and `git diff -w` are identical, so no hunk vanishes under `-w`** — zero pure
+reflow; zero banned words introduced; `test_seed_docs` 17/17, `test_sync_bundle` 47/47, `test_workflow`
+38/38, `test_skill_safety` 5/5.
+
+**One instrument bug, caught and fixed.** The M7 anchor checks were written against raw text while the
+suite compares through `_norm()`, and the shipped anchors are line-wrapped — so the first run reported two
+failures on files the green suite proves intact. An instrument that cries wolf on a healthy tree is worse
+than no instrument.
+
 ### 2026-07-22 — Documentation clean-up: Architecture settled (task `83bec886`)
 
 The *structure* for the three-job pass, settled over five challenge rounds (blocking findings ran

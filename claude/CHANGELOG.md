@@ -5,6 +5,22 @@
 > the human-readable changelog. Each release is one `## <semver> — <date>` heading followed
 > by `- ` bullet lines. Newest first. Keep the heading grammar stable — a parser binds to it.
 
+## 0.5.3 — 2026-07-27
+- **Repo-wide documentation clean-up.** Every shipped and tracked doc was audited against the code and
+  reconciled: stale framings corrected (the workflow described as "not yet built" though it ships and runs;
+  `ARCHITECTURE`'s M2 design narrative bannered as superseded; `RISKS` dispositions that pointed at closed
+  milestones), and cross-document counts aligned. The always-on core's broken fallback command
+  (`python ~/.claude/workflow/workflow.py …`, which never expanded `~` in PowerShell/cmd) now uses the
+  working `"$HOME"/…` form.
+- **The round rule in `METHODOLOGY.md` was realigned to the shipped rulebook.** It had drifted to "one
+  challenge round, blocking only"; it now reads "rounds until clean — material findings keep them going,"
+  matching `rulebook.md` rule 5, the challenger agent, and every recorded task.
+- **Spelling normalized `judgement` → `judgment`** in evergreen prose and across the three-site CANON
+  lockstep (`rulebook.md`, `challenger.md`, and the `test_workflow.py` literal that guards them).
+- No runtime behavior changed: `sync.py` and `workflow.py` are untouched but for that one test literal. The
+  clean-up itself ran through the six-step workflow (task `83bec886`); the full record is in
+  `docs/DECISIONS.md` and `docs/OVERVIEW.md`.
+
 ## 0.5.2 — 2026-07-21
 - **Writing-style rules added to the always-on core.** A 21-rule block (Strunk & White-derived:
   active voice, positive form, concrete language, omit needless words, no filler openers, no
