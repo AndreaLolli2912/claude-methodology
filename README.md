@@ -18,7 +18,7 @@ It has **two halves**:
    docs write themselves as you go.
 
 The only requirement is **Python 3**, already on most machines, with nothing to `pip install`.
-Current version **0.5.3**, pre-1.0 on purpose: this is a *living hypothesis*, revised whenever a rule
+Current version **0.5.4**, pre-1.0 on purpose: this is a *living hypothesis*, revised whenever a rule
 misfires.
 
 ---
@@ -372,7 +372,7 @@ with it.
 
 ## Roadmap
 
-**Shipped and deployed (0.5.3):** the always-on core with the 21 writing-style rules, the
+**Shipped and deployed (0.5.4):** the always-on core with the 21 writing-style rules, the
 cross-platform `sync.py`, the `init-project-docs` and `start-task` skills, the update hook, the status
 line, and the full six-step workflow, live in `~/.claude` and firing on its own. The path there:
 
@@ -386,6 +386,9 @@ line, and the full six-step workflow, live in `~/.claude` and firing on its own.
   workflow-ready docs.
 - **0.5.2** added the 21 writing-style rules to the always-on core.
 - **0.5.3** audited every shipped and tracked doc against the code and reconciled the two.
+- **0.5.4** made the challenger attack at the operator's own strength, inheriting the session's model
+  and effort, and forbade the spawn-time override that could quietly hand the attack to a weaker
+  reader than the one proposing.
 
 **Next themes**, each an opt-in milestone, none started:
 

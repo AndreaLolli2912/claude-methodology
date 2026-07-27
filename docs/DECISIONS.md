@@ -5,6 +5,43 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-27 — The challenger inherits the session's model and effort (0.5.4)
+
+**The premise was outdated, and measuring it first is what made this a five-line change.** The operator
+asked to stop the challenger running on a weaker model. Checked against Claude Code **2.1.220** before
+editing: `model` frontmatter **defaults to `inherit`**, `effort` **defaults to the session level**, and
+since **2.1.198** subagents inherit extended thinking too (before that they ran with it disabled). The
+resolution order is `CLAUDE_CODE_SUBAGENT_MODEL` → per-invocation parameter → frontmatter → main
+conversation. The env var is unset here, no payload text passes a model at spawn, and the frontmatter
+was absent — so the challenger already resolved to the session's `opus[1m]` at `xhigh`. **The "spawned
+Sonnet challengers" of the 2026-07-14/15 records describe an older runtime, not a live defect.**
+
+**Ruled — pin the intent, and pin it the way that *tracks*.** `agents/challenger.md` gains
+`model: inherit` and deliberately gains **no** `effort` key. The asymmetry is the point and is
+commented in the file: frontmatter `effort` *overrides* the session, so pinning `xhigh` there would
+satisfy today's request and silently break it the day the operator moves to `high`. Omitting it is what
+"the same effort as me" actually means. Behavior today is unchanged; what the edit buys is that the
+intent survives a future default change, and is legible instead of inferred from an absent key.
+
+**Ruled — name and forbid the one path that can still downgrade the attacker.** A *per-invocation*
+model parameter outranks the frontmatter (order item 2). A builder that spawns the challenger on a
+cheaper model hands the attack to a weaker reader than the one proposing, and **no receipt field
+records it** — a model-mediated miss with no visible signal, the class RISKS #9 tracks. `conductor.md`
+step 3 and `METHODOLOGY.md`'s challenge step now forbid passing any model or effort override. This is a
+written prohibition, not a mechanism: nothing enforces it, consistent with the harness's stated limits.
+
+**Verified.** All twelve suites green, **275/275**, including `test_workflow.py`'s CANON lockstep (38/38)
+— the added frontmatter left the cross-file challenger block untouched. Frontmatter re-parsed after the
+edit: four keys resolve (`name`, `description`, `tools`, `model`), comment lines skipped, `effort`
+confirmed absent. Version bumped across all five guarded sites (`VERSION`, both `CLAUDE.md` headers,
+`METHODOLOGY.md`, `CHANGELOG.md`) plus check 14a's hand-maintained literal and the README's two version
+statements. `sync.py install` shipped 14 files, exit 0; live `~/.claude/VERSION` reads 0.5.4.
+
+**Honest residual.** Structural validity of the YAML is proven by parse; that Claude Code *re-registers*
+the agent from the new frontmatter is observable only in a fresh session, so it is unconfirmed at write
+time. And the prohibition above is text a builder can ignore — the same ceiling as every other
+model-mediated act here.
+
 ### 2026-07-27 — README rewritten from scratch against the 21 writing-style rules
 
 **What changed.** The root `README.md` was rewritten whole, not copyedited. This is the pass that

@@ -5,6 +5,21 @@
 > the human-readable changelog. Each release is one `## <semver> — <date>` heading followed
 > by `- ` bullet lines. Newest first. Keep the heading grammar stable — a parser binds to it.
 
+## 0.5.4 — 2026-07-27
+- **The challenger attacks at the operator's own strength.** `agents/challenger.md` now carries
+  `model: inherit`, and it deliberately carries no `effort` key: both settings then **track** the
+  session instead of pinning a value. Pinning `effort` would override the session and diverge silently
+  the day the operator changes it. This documents the intent rather than changing today's behavior —
+  Claude Code already defaults an omitted `model` to `inherit` and an omitted `effort` to the session
+  level (and since 2.1.198 subagents inherit extended thinking too), so the "spawned Sonnet
+  challengers" of the July records describe an older runtime, not the current one.
+- **The one path that can still downgrade the attacker is named and forbidden.** A *per-invocation*
+  model parameter outranks the agent's own frontmatter, so a builder that spawns the challenger on a
+  cheaper model hands the attack to a weaker reader than the one proposing — and no receipt field
+  records it. `workflow/conductor.md` step 3 and `METHODOLOGY.md`'s challenge step now forbid passing
+  any model or effort override at spawn time.
+- No code changed: `sync.py` and `workflow.py` are untouched.
+
 ## 0.5.3 — 2026-07-27
 - **Repo-wide documentation clean-up.** Every shipped and tracked doc was audited against the code and
   reconciled: stale framings corrected (the workflow described as "not yet built" though it ships and runs;

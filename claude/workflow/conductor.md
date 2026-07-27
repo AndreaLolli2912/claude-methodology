@@ -30,6 +30,9 @@ begins when the human runs `python workflow.py start "<title>"`. Check where you
    the two-pass order ride *inside* the bundle by design; re-stating them bypasses the mechanism, and a
    handed-over canary proves nothing. `prepare` has already cleared the previous round's `challenge.md`,
    so the challenger starts from a clean directory rather than reading the last round's verdict as context.
+   **Pass no model or effort override when you spawn it.** A per-invocation model beats the agent's own
+   `model: inherit`, so naming a cheaper one there quietly hands the attack to a weaker reader than the
+   one proposing — and nothing in the receipt records that it happened.
 4. **Record it:** `python workflow.py record <step>`. This verifies the canary echo, confirms the draft
    hasn't changed since `prepare`, hashes it, and writes the receipt. If it fails, the challenge did not
    really happen (or ran on stale bytes) — fix the cause and retry. There is no partial green.

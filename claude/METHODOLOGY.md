@@ -6,7 +6,7 @@
 > as a living document: when a rule proves wrong or missing in real use, revise it here
 > and record why in the project's decision log.
 >
-> **Version 0.5.3** (2026-07-27). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
+> **Version 0.5.4** (2026-07-27). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
 > reference → `~/.claude/METHODOLOGY.md`; doc scaffolding + task bootstrap → the `init-project-docs`
 > and `start-task` skills; version + changelog + update-check hook → `claude/VERSION`,
 > `claude/CHANGELOG.md`, `claude/hooks/check_version.py`; status lines → `claude/statusline.py` + the
@@ -175,7 +175,8 @@ every *verifying* act — receipts, freshness, the gate — so the model never v
 3. **Challenge** — spawn the `challenger` subagent, pointed at `.workflow/context.md` and *nothing
    else*. It attacks the proposal and writes `.workflow/challenge.md`, echoing the canary as proof it
    read the real bundle (don't paste the rules or canary into its prompt — they ride inside the
-   bundle by design).
+   bundle by design). Pass no model or effort override: the agent inherits the session's, so the
+   attacker reads at the same strength as the proposer.
 4. **Record** — `workflow.py record <step>`. Verifies the canary echo, confirms the draft is
    unchanged since prepare, and writes the receipt. Skip the challenge and there is simply no
    receipt — that gap is meant to be visible.
