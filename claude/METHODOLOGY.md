@@ -6,7 +6,7 @@
 > as a living document: when a rule proves wrong or missing in real use, revise it here
 > and record why in the project's decision log.
 >
-> **Version 0.5.2** (2026-07-21). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
+> **Version 0.5.3** (2026-07-27). Deployed as: lean core → `~/.claude/CLAUDE.md`; this
 > reference → `~/.claude/METHODOLOGY.md`; doc scaffolding + task bootstrap → the `init-project-docs`
 > and `start-task` skills; version + changelog + update-check hook → `claude/VERSION`,
 > `claude/CHANGELOG.md`, `claude/hooks/check_version.py`; status lines → `claude/statusline.py` + the

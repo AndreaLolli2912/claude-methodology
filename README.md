@@ -14,7 +14,7 @@ It has **two halves**:
    gates progress on a real challenge, and the project's docs write themselves as you go.
 
 The only requirement is **Python 3** (already on most machines — nothing to `pip install`). Current
-version **0.5.2** — pre-1.0 on purpose: this is a *living hypothesis*, revised when a rule misfires.
+version **0.5.3** — pre-1.0 on purpose: this is a *living hypothesis*, revised when a rule misfires.
 
 ---
 
@@ -390,7 +390,7 @@ recorded decision to live with it; full detail (what it is, why it bites, what t
 
 ## Roadmap — what's next
 
-**Done and deployed (v0.5.2):** the always-on core + the 21 writing-style rules; cross-platform
+**Done and deployed (v0.5.3):** the always-on core + the 21 writing-style rules; cross-platform
 `sync.py`; the `init-project-docs` and `start-task` skills; the update hook + status line; and the full
 six-step workflow — built across **M1–M7**, live in `~/.claude`, firing on its own. M6 shipped the directory-whitelist transport; **M7 made the challenge
 harness honest about itself** (it stops telling the challenger it "knows only the bundle" or that a
