@@ -164,9 +164,33 @@ decision each, with zero ambiguity. Prose explains the trade-off around the choi
 carrying the ask.
 
 `METHODOLOGY.md` expands these into the full Requirements, Project, Development and Testing set
-(R1–R4, P1–P7, D1–D5, T1–T3) with the OODA mapping. The core also ships **21 writing-style rules** —
-active voice, positive form, concrete language, no filler openers, no fashionable words — which every
-session and every spawned subagent writes under.
+(R1–R4, P1–P7, D1–D5, T1–T3) with the OODA mapping.
+
+### The 21 writing-style rules
+
+The core's other half governs prose. Twenty-one rules, derived from Strunk and White, cover **every**
+natural-language output: replies, docs, code comments, commit messages, README files, in any language.
+Every spawned subagent inherits them, so builder and challenger write under the same standard.
+
+- **Sentence mechanics (1–9).** Use the active voice. Put statements in positive form. Prefer definite,
+  specific, concrete language. Omit needless words. Write with nouns and verbs rather than adjectives
+  and adverbs. Put the emphatic word at the end. Keep related words together. Express parallel ideas in
+  parallel form. One idea per sentence.
+- **Tone, never sound like a bot (10–18).** No filler openers ("Certainly!", "Great question!"). No
+  qualifiers that drain force ("rather", "very", "quite"). No overstatement and no exclamation points on
+  ordinary statements. No breezy or falsely chummy manner. No fashionable words ("delve", "leverage",
+  "utilize", "robust", "seamless"). Trust the reader instead of over-explaining. Keep unsolicited
+  opinion out of informative text. Prefer the plain standard word. Be clear above all.
+- **Multilingual (19–21).** The principles hold in every language, Italian included. Match the reader's
+  language and never mix two for display. English-specific mechanics, such as that/which and the serial
+  comma, apply only when writing English.
+
+**Precedence.** Style serves the work. Where a rule meets a functional or workflow requirement — exact
+command syntax, a canary token, a verbatim quote, a required option-block format, or a methodology
+invariant — the requirement wins.
+
+They are a steer, not a graded output. The challenger follows them and scores no prose dimension, and
+no automated signal measures adherence (risk #33).
 
 ## The docs it creates in your projects
 

@@ -5,6 +5,35 @@
 
 <!-- WF:anchor:decisions-log -->
 
+### 2026-07-27 — The README shows the 21 writing-style rules instead of naming them
+
+**The complaint was "you did not mention the writing rules"; the record says otherwise, and the
+substance was right anyway.** They appeared five times (the opening bullet, one sentence under the
+core, risk #33, and twice in the roadmap). They were **mentioned and never shown**: the six invariants
+got a full numbered list while the twenty-one rules got a five-item sample inside one clause — half the
+always-on core, compressed to a subordinate phrase.
+
+**Two omissions were real, not stylistic.** The README nowhere carried the **precedence guard** (style
+yields to exact syntax, a canary token, a verbatim quote, a required option-block, or any methodology
+invariant), and nowhere stated the **scope** (all natural-language output — replies, docs, comments,
+commit messages, READMEs, any language — inherited by every spawned subagent, builder and challenger
+alike). A reader could not learn either from the front door.
+
+**Ruled — a grouped subsection under "The always-on core", not all 21 verbatim.** The three groups
+(sentence mechanics 1–9, tone 10–18, multilingual 19–21) are stated with their rules named, followed by
+the precedence guard and the honest note that this is a steer with no automated adherence signal
+(#33). Listing all 21 verbatim was offered and declined: the grouped form balances against the six
+invariants without doubling the section.
+
+**A checker's note worth keeping.** The subsection necessarily *contains* banned words ("delve",
+"leverage", "utilize", "robust", "seamless") and force-draining qualifiers ("rather", "very", "quite")
+and two exclamation points ("Certainly!", "Great question!") — you cannot state rule 14 without naming
+what it bans. All sit inside quotation marks as cited examples. **A future zero-banned-words grep over
+this README will hit them and must not treat them as violations**; the precedence guard covers exactly
+this case. Verified: every hit is quoted, none is a use.
+
+README 481 → 505 lines; em dashes unchanged at 52. Docs-only, no payload touched, so 0.5.4 stands.
+
 ### 2026-07-27 — The challenger inherits the session's model and effort (0.5.4)
 
 **The premise was outdated, and measuring it first is what made this a five-line change.** The operator
