@@ -5,7 +5,56 @@
 
 <!-- WF:anchor:decisions-log -->
 
-### 2026-07-23 — Documentation clean-up: the payload (`claude/`) — batch 2b (task `83bec886`)
+### 2026-07-27 — README rewritten from scratch against the 21 writing-style rules
+
+**What changed.** The root `README.md` was rewritten whole, not copyedited. This is the pass that
+0.5.3's Judgment consciously descoped when the pilot ruled the evergreen sweep framing-only. Settled
+over three rounds of structured questions before a line was written; the operator ruled every call.
+
+**Ruled — the em-dash voice yields to rule 9, for this file.** 0.5.3's Judgment recorded that the
+operator's em-dash-dense voice is house style and stopped the style pass there. The operator reversed
+that for the README specifically: long multi-clause chains were split into sentences, taking em dashes
+from **143 to 52**. The ruling is scoped to this document; the finding that the voice is house style
+stands everywhere else.
+
+**Ruled — the risk mirror shrinks to the open set, and its maintenance rule changes with it.** The
+README mirrored all 33 rows of `RISKS.md`; it now tables only the **26** entries that are open,
+accepted or deferred, and points at `docs/RISKS.md` for the full register. **This changes the mirror
+obligation recorded on 2026-07-23:** resolving a risk now means *deleting* its row from the README
+rather than editing the status, and two counts in the prose above the table ("26 entries", "all 33")
+must move with it. That is a new, unguarded drift surface — no test asserts either count.
+
+**Ruled — the title drops "self-running."** *"a portable, self-running discipline"* claimed in the
+first line what RISKS #9 spends a row denying: firing is model-mediated at roughly 70–80% and a hook
+cannot force it. The title now reads *"a portable, adversarial discipline"*, and the 70–80% figure
+appears once, in the limits. Same defect class the 0.5.0 milestone removed from the harness, found in
+the front door.
+
+**Ruled — written for a stranger, so the internal shorthand goes.** Milestone labels M1–M7 appeared
+throughout and mean nothing to a reader who never opens `docs/`. They are translated to version
+numbers and plain descriptions (0.4.0 shipped the workflow and the directory transport; 0.5.0 made the
+harness honest; 0.5.1 added `/start-task`; 0.5.2 added the style rules; 0.5.3 reconciled the docs).
+The labels stay in `docs/`. A one-line "personal setup, not a product" caveat now sits in the opening,
+with the `~/.claude/CLAUDE.md` overwrite warned again at the install step.
+
+**Two stale facts fixed.** The table called itself *"the full list"* but stopped at **32** — #33 (the
+writing-style steer, added 2026-07-21) was never mirrored, which is the drift the old shape invited.
+The roadmap stamp read 0.5.3 but never said what 0.5.3 did.
+
+**Structure.** Thirteen sections to ten: "What it is", "How it all connects" and the component map
+each re-described the same two halves, and the map duplicated the layout tree it now points at.
+
+**Verified.** Banned words (rule 14) **zero** · rule-4 filler phrases **zero** · every `rather` is
+*"rather than"*, the conjunction, not the rule-11 hedge · no `M1`–`M7` · no "self-running" · no
+exclamation points · both Mermaid diagrams intact · all nine internal anchors resolve to real headings
+· 26 risk rows, numbers and severities matching `RISKS.md` one for one · both command tables re-checked
+against `sync.py`'s and `workflow.py`'s registered verbs.
+
+**Honest miss, recorded.** The stated bar was 472 → ~330 lines. Actual: **478** — six lines *longer*,
+against 4,926 → 4,820 words. Splitting one idea per sentence adds lines that hard-wrapping does not
+give back, and the content the operator ruled *kept* (the challenger's nine rules, the layout tree, 26
+risk rows, both diagrams, the contents list) pins the rest. The prose is tighter per word; the file is
+not shorter. Reaching ~330 would cost facts, which is the operator's call to make, not the builder's.
 
 The riskiest batch — these files are **deployed and running this task**; the no-`install` constraint is
 what kept a repo edit from hot-swapping the live copies (RISKS #19). **4 framing rows** plus the
