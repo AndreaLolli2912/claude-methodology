@@ -39,6 +39,76 @@ every machine in sync through git.
 
 <!-- WF:anchor:current-status -->
 
+<!-- WF:judgment:83bec886:start -->
+**Repo-wide documentation clean-up · Judgment settled — GO (2026-07-27, task `83bec886`).** The three-job
+proof bar the Need set is met; the terminal review the Need promised ran to convergence; the operator ruled
+GO. This entry is the durable home for the audit's figures — `reset` deletes `.workflow/`, so the inventory,
+register and run-on totals live here and in the six dated DECISIONS entries (2026-07-23).
+
+**The verdict against the Need's three jobs.**
+- **Job 1 (version drift) — met.** Suite **45/47 → 47/47** at `d6d28a3`; held green through every commit;
+  the full twelve-suite set is **275/275**. The gate bit once on the record — a `$HOME` fix briefly split
+  the `workflow.py start` literal check 12a asserts (47→46), caught pre-commit and restored — evidence the
+  floor is live.
+- **Job 2 (evergreen style) — met in its ruled form; original density scope consciously descoped.** The
+  pilot proved the operator's em-dash-dense voice is house style (zero discretionary style edits on a
+  representative doc), so the operator ruled the pass **framing-only**. Banned words: **zero introduced**
+  across all measured files. Run-on totals moved 428 → 439, **every delta added ruled-row prose in each
+  doc's own idiom** — no pre-existing sentence restyled (proven two ways: the ledger accounts for every
+  hunk, and `git diff` == `git diff -w` shows none is pure reflow). The Design reserved `ARCHITECTURE.md`
+  and `RISKS.md` for their own density checkpoint; it **did not run** — the operator consciously accepts the
+  two densest docs unexamined for density, on the voice-wins evidence and the minimal-diff constraint.
+- **Job 3 (framings) — met.** **45 ruled framing rows** across the 18-file set, each *old → verified
+  reality → new claim* with a **quoted-snippet** citation (never a line number — proven necessary when a
+  RISKS citation to `sync.py:404` pointed at a verb that had moved to `:677`). Every judgment-bearing row
+  operator-ruled; every mechanical row a default-accept batch. Checked three ways: the operator throughout;
+  the terminal challenger; and a per-row citation floor (the ~15 code-cited rows re-resolved against live
+  code, the ~25 cross-doc rows backstopped by the consistency register + the DECISIONS entries).
+
+**The terminal review — the Need's second challenger event.** An independent challenger attacked the whole
+diff over successive recorded rounds. It earned its keep: rounds 2–3 caught two **real dropped
+deliverables** — the scheduled `judgement`→`judgment` CANON sweep (`df34ad0`, three-site lockstep) and the
+lone evergreen survivor at `RISKS.md:323` (`dd6cb90`); a certification round caught a **stale embedded
+diffstat** in the Judgment artifact (fixed). The later rounds found no new repo defect and verified the
+factual spine sound. Honest limit, recorded not hidden: no round tables its own findings, so a
+self-certified "clean round" is not reachable by construction; the operator cleared this consciously rather
+than loop indefinitely, the substance having been verified across rounds. The GO is the operator's ruling
+under rule 4, not a builder self-declaration.
+
+**Two conscious clearings at the gate.** (1) The task's **single normative edit** — realigning
+`METHODOLOGY.md`'s round rule to the shipped rulebook (material findings keep rounds going) — cleared as an
+in-scope Job-3 framing fix, since it reconciled the doc with the rulebook, `challenger.md`, its own per-step
+loop, and every recorded task, against an M6 line never DECISIONS-ruled. (2) The `ARCHITECTURE`/`RISKS`
+density checkpoint, accepted unexamined (above).
+
+**Two honest ceilings.** (a) Discovery completeness is best-effort and **demonstrated-imperfect** — three
+misses surfaced this task (the M3 marker; the CANON sweep; the RISKS evergreen instance), each caught by a
+backstop (an audit wave; the terminal review) and fixed; the unquantified residual is a miss no backstop
+catches, worst in the six docs that took the lighter framing-only pass. (b) The one behavioral edit to the
+core is operator-ruled, not measured.
+
+**Durable figures.**
+- *Consistency register — clean on every shared count:* 21 writing-style rules · 6 core invariants ·
+  9 challenger rules · 4 bundle directories · 6 workflow steps · 14 shipped bundle files. Agree across every
+  site; WORKFLOW's stale three-directory claim (fixed in the pilot) was the only disagreement found.
+- *Frozen-literal inventory:* `OVERVIEW`, `ARCHITECTURE` and `DECISIONS` carry the machine-asserted anchors
+  and the M7 `CANON` lockstep (`rulebook.md` + `challenger.md` + `test_workflow.py`, normalized-equal);
+  README, WORKFLOW, CONTRIBUTING, PLAYBOOK and RISKS carry **zero** code references.
+- *Run-on totals:* 428 → 439, the +11 entirely added ruled-row prose (ARCHITECTURE +7 banner/past-tensing,
+  RISKS +3 dated closes, WORKFLOW +1 status block).
+- *Branch diff:* 13 files, 461 insertions / 113 deletions; `git diff` == `git diff -w` on every file (zero
+  pure reflow).
+
+**Commits (branch `docs-cleanup`, off the green `main`):** `fa5f844` (WORKFLOW pilot) · `a3e862c`
+(ARCHITECTURE) · `3a8d95c` (OVERVIEW) · `2c4d16b` (RISKS) · `6566e12` (README/PLAYBOOK/CONTRIBUTING) ·
+`d7596e3` (payload) · `df34ad0` + `dd6cb90` (terminal-review fixes). Job 1 and the step records are on
+`main` (`d6d28a3`, `c3ed10a`).
+
+**Still owed at Shipping (Step 6):** the `0.5.3` version decision (operator's call), the `install` + live
+observation, `workflow.py reset`, and the hand-written CHANGELOG / commit / PR. `0.5.3` lands *after* this
+Judgment and re-runs the literal checks + suite — it cannot inherit this green.
+<!-- WF:judgment:83bec886:end -->
+
 <!-- WF:need:83bec886:start -->
 **Repo-wide documentation clean-up · Need settled (2026-07-22, task `83bec886`).** Settled over ten
 challenge rounds; the operator ruled each open call. Run as the workflow's own dogfood — the
